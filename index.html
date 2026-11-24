@@ -154,7 +154,7 @@ table.bs{width:100%;border-collapse:collapse;table-layout:fixed}
 #docs button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:7px 9px;border-radius:9px;font-size:12px;line-height:1.2;background:#f6f8f7;border-color:var(--line)}
 #docs button .i{font-size:16px;line-height:1.1}
 #docs button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
-#tabs{gap:4px;padding:6px 12px 8px;overflow-x:auto}
+#tabs{gap:4px;padding:6px 12px 8px;flex-wrap:wrap}
 #tabs button{border-radius:999px;padding:5px 12px;border:1px solid transparent;white-space:nowrap}
 #tabs button.on{background:var(--acc2);color:var(--acc)}
 .card{border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -197,6 +197,25 @@ table.tsg{width:100%;border-collapse:collapse;table-layout:fixed}
 .pcard{border:1px solid var(--line);border-radius:8px;padding:6px;margin:5px 0;background:#fafbfa}.pcard .tq{margin-bottom:4px}.pcard>input:last-child{margin-top:4px}
 .why{font-size:10.5px;color:var(--acc);margin-top:2px;max-width:200px}
 @page{size:A4 landscape;margin:10mm}
+
+/* ---- responsif layar sempit ---- */
+@media(max-width:900px){
+ html,body{height:auto}
+ .app{grid-template-columns:1fr;height:auto}
+ .panel{border-right:0;border-bottom:1px solid var(--line);box-shadow:none}
+ #body{max-height:68vh}
+ .stage{overflow:auto;min-height:60vh}
+ .bar{position:static}
+ .gsplit{grid-template-columns:1fr}
+ #docs{grid-template-columns:repeat(2,1fr)}
+ .it{grid-template-columns:70px 1fr 72px 28px}
+}
+@media(max-width:480px){
+ #docs{grid-template-columns:repeat(2,1fr)}
+ .ph{padding:10px 12px 2px}
+ .bar{padding:8px 10px}
+ .mbox{width:96vw!important;max-width:96vw!important}
+}
 @media print{
  html,body{height:auto;background:#fff}
  .app{display:block;height:auto}.panel,.bar,.hnd,#modal,#gmodal,#pmodal{display:none!important}
@@ -214,7 +233,7 @@ table.tsg{width:100%;border-collapse:collapse;table-layout:fixed}
  <main class="stage">
   <div class="bar">
    <button class="pri" data-act="print">Cetak / Simpan PDF</button><button data-act="xlsx">Export Excel</button><label style="margin:0">Kompresi <select id="cmp"><option value="asli">Asli (tanpa kompresi)</option><option value="tinggi">Tinggi · 300 dpi</option><option value="sedang">Sedang · 220 dpi</option><option value="hemat">Hemat · 150 dpi</option></select></label>
-   <label style="margin:0">Zoom <input type="range" id="zoom" min="0.4" max="1.4" step="0.05"></label>
+   <label style="margin:0">Zoom <input type="range" id="zoom" min="0.2" max="1.4" step="0.05"></label>
    <span class="hint">Cetak: Save as PDF · A4 · Landscape · Background graphics ✓</span><span id="info" style="color:var(--mut);font-size:12px"></span><span id="warn"></span>
   </div>
   <div class="pages" id="pages"><div class="paper form" id="formdoc"></div><div id="proofs"></div></div>
@@ -368,10 +387,10 @@ function openPicker(cb,opt={}){pickCb=cb;pickCust=opt.cust||'';$('#pq').value=op
 function pickRender(){
  const q=$('#pq').value,cs=custList();
  $('#pcust').innerHTML=`<option value="">Semua customer (${M().rows.length})</option>`+cs.map(c=>`<option value="${esc(c.name)}" ${nkey(c.name)===nkey(pickCust)?'selected':''}>${esc(c.name)} (${c.n})</option>`).join('');
- const L=mSearch(q,pickCust);
+ let L=mSearch(q,pickCust),wide=false;if(!L.length&&pickCust&&nkey(q)){L=mSearch(q,'');wide=!!L.length}
  $('#plist').innerHTML=L.length?L.map(r=>`<button class="pitem" data-code="${esc(r.code)}"><span class="pc">${hl(r.code,q)}</span><span class="pn">${hl(r.name,q)}</span><span class="pco">${hl(r.company,q)}</span></button>`).join('')
   :`<div class="mut" style="padding:12px">Tidak ditemukan. Coba kata lain, atau tambahkan manual di tab <b>Kode Proyek</b>.</div>`;
- $('#pinfo').textContent=`${L.length} proyek`}
+ $('#pinfo').textContent=wide?`${L.length} proyek · tidak ada di customer terpilih, menampilkan semua customer`:`${L.length} proyek`}
 $('#pq').addEventListener('input',pickRender);
 $('#pcust').addEventListener('change',e=>{pickCust=e.target.value;pickRender()});
 $('#pmodal').addEventListener('click',e=>{const it=e.target.closest('.pitem');
@@ -576,7 +595,7 @@ proyek:()=>`<div class="row"><button class="pri" data-act="addProj">+ Tambah pro
 hari:()=>`<div class="row"><button class="pri" data-act="addDay" data-v="tpl">+ Hari (pakai template)</button><button data-act="addDay">+ Hari kosong</button></div><div class="row"><button data-act="gojek">⬇ Impor tarif / capture pembayaran</button></div><p class="mut">Total keseluruhan: <b>Rp <span id="tot"></span></b></p>`+
  S.entries.map((e,i)=>`<div class="card">${S.entries.filter(x=>x.date===e.date).length>1?`<div class="mut"><span class="badge">${S.entries.filter(x=>x.date===e.date).length} proyek di tanggal ini</span></div>`:''}<div class="row"><input type="date" data-p="entries.${i}.date" value="${e.date}"><select data-p="entries.${i}.pid">${projOpts(e.pid)}</select></div>
  ${f('Pembahasan',`entries.${i}.pem`,e.pem)}${f('Hasil kegiatan',`entries.${i}.hasil`,e.hasil)}
- <label>Uraian transaksi</label>${e.items.map((x,j)=>`<div class="it"><input list="tipe" data-p="entries.${i}.items.${j}.t" value="${esc(x.t)}"><input data-p="entries.${i}.items.${j}.d" value="${esc(x.d)}" placeholder="Rute / keterangan"><input type="number" data-p="entries.${i}.items.${j}.a" value="${x.a}"><button class="x" data-act="delItem" data-i="${i}" data-j="${j}">×</button></div>`).join('')}
+ <label>Uraian transaksi</label>${e.items.map((x,j)=>`<div class="it"><input list="tipe" data-p="entries.${i}.items.${j}.t" value="${esc(x.t)}"><input data-p="entries.${i}.items.${j}.d" value="${esc(x.d)}" placeholder="Rute / keterangan"><input type="number" min="0" data-p="entries.${i}.items.${j}.a" value="${x.a}"><button class="x" data-act="delItem" data-i="${i}" data-j="${j}">×</button></div>`).join('')}
  <div class="row"><button data-act="addItem" data-i="${i}" data-v="Go Ride">+ Go Ride</button><button data-act="addItem" data-i="${i}" data-v="KRL">+ KRL</button><button data-act="addItem" data-i="${i}" data-v="Parkir">+ Parkir</button><button data-act="addItem" data-i="${i}" data-v="">+ Lain</button></div>
  <div class="row"><span>Subtotal: <b data-sub="${i}"></b></span><button data-act="addSame" data-i="${i}">+ Proyek lain (tanggal sama)</button><button data-act="mkTpl" data-i="${i}">Jadikan template</button><button data-act="dupDay" data-i="${i}">Duplikat</button><button class="x" data-act="delDay" data-i="${i}">Hapus</button></div></div>`).join(''),
 ttd:()=>{const s=S.sign;const r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type="range" data-p="${p}" data-rp="1" min="${mn}" max="${mx}" step="0.5" value="${v}"></label>`;
@@ -588,7 +607,7 @@ ttd:()=>{const s=S.sign;const r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type=
  <p class="mut">Kolom “Diajukan Oleh” dan “Finance” selalu sama lebar dan berborder.</p>`},
 bukti:()=>`${S.doc==='tunj'?'<p class="mut">Tunjangan: pilih tanggal kegiatan di setiap gambar. Pada mode <b>Otomatis pintar</b>, bukti dikelompokkan per tanggal dengan judul “Lampiran Bukti Aktivitas”.</p>':''}<label>Upload bukti transaksi (banyak file sekaligus: JPG, PNG, HEIC, WEBP, PDF, dll.)<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif,.tif,.tiff,.pdf,application/pdf" multiple data-file="proofs"></label>
  <div class="row"><label style="margin:0"><input type="radio" name="mode" value="smart" data-p="mode" data-rp="1" ${S.mode==='smart'?'checked':''}> Otomatis pintar</label><label style="margin:0"><input type="radio" name="mode" value="auto" data-p="mode" data-rp="1" ${S.mode==='auto'?'checked':''}> Grid</label><label style="margin:0"><input type="radio" name="mode" value="custom" data-p="mode" data-rp="1" ${S.mode==='custom'?'checked':''}> Atur sendiri (custom)</label></div>
- ${S.mode==='smart'&&!S.smartGrid?`<label>Lebar minimum gambar: ${S.minW} mm<input type="range" data-p="minW" data-r="proof" min="40" max="160" step="5" value="${S.minW}"></label>`:''}
+ ${S.mode==='smart'&&!S.smartGrid?`<label>Lebar minimum gambar: ${S.minW} mm<input type="range" data-p="minW" data-r="proof" min="40" max="160" step="5" value="${S.minW}"></label>${(()=>{if(!S.proofs.length)return'';const sp=smartPos(),lo=sp.filter(x=>x&&x.w<+S.minW-.5);return lo.length?`<p class="mut" style="color:var(--warn)">⚠ ${lo.length} gambar berukuran ${Math.round(Math.min(...lo.map(x=>x.w)))} mm (di bawah ${S.minW} mm) karena gambar sangat tinggi dan terbatas tinggi halaman. Ini ukuran terbesar yang muat; cek preview.</p>`:''})()}`:''}
  ${S.mode==='smart'?`<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-p="smartGrid" data-r="proof" data-rp="1" ${S.smartGrid?'checked':''}> Tentukan sendiri kolom × baris per halaman</label>`:''}
  <div class="row" style="${S.mode==='auto'||(S.mode==='smart'&&S.smartGrid)?'':'display:none'}"><label style="margin:0">Kolom (1–10)<input type="number" min="1" max="10" data-p="cols" data-r="proof" data-max="10" value="${S.cols}"></label><label style="margin:0">Baris (1–10)<input type="number" min="1" max="10" data-p="rows" data-r="proof" data-max="10" value="${S.rows}"></label></div>
  <p class="mut">${S.mode==='smart'?'Jumlah gambar per halaman, ukuran, dan jarak dihitung otomatis mengikuti jumlah gambar dan lebar halaman. Centang opsi kolom × baris jika ingin menentukan susunan sendiri (ukuran dan jarak tetap otomatis). Halaman dibuat sesedikit mungkin selama gambar tidak lebih kecil dari lebar minimum; sisa ruang dibagi rata menjadi jarak antar gambar. Urutan bisa diubah dengan ◀ ▶, klik dua kali gambar untuk edit.':S.mode==='auto'?'Gambar disusun rapi per halaman sesuai jumlah kolom × baris. Urutan bisa diubah dengan tombol ◀ ▶.':'Seret gambar di preview untuk memindahkan, seret titik hijau untuk mengubah ukuran. Isi nomor halaman untuk memindah gambar antar halaman.'}</p>
@@ -691,18 +710,18 @@ Object.assign(PANELS,{
 umum2:()=>`${f('Nama','nama',S.nama)}<label>Logo (kop pengajuan petty cash)<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif" data-file="logoL"></label><div class="row"><button data-act="logoDel">Pakai logo bawaan</button></div><hr>
  <div class="row"><button data-act="saveJson">Simpan data (.json)</button><label style="margin:0;flex:1">Buka data <input type="file" accept=".json" data-file="json"></label></div><div class="row"><button class="x" data-act="reset">Reset semua data</button></div>`,
 pdata:()=>{const P=S.petty;return f('Judul form','petty.judul',P.judul)+ta('Kop surat (3 baris)','petty.co',P.co,3)+f('Nama','nama',S.nama)+f('Posisi','petty.posisi',P.posisi)+f('Detail kebutuhan','petty.detail',P.detail)+f('Kota','petty.kota',P.kota)+`<label>Tanggal pengajuan<input type="date" data-p="petty.tgl" value="${P.tgl}"></label>`+f('Nama pada kolom Mengetahui (Direktur)','petty.dir',P.dir)+f('Nama pada kolom Finance','petty.fin',P.fin)+ta('Catatan (satu baris per baris)','petty.note',P.note,7)},
-prow:()=>`<div class="row"><button class="pri" data-act="addP">+ Kegiatan</button></div><p class="mut">Total: <b>Rp <span id="tot2"></span></b></p>`+S.petty.rows.map((e,i)=>{const b=`petty.rows.${i}`;return`<div class="card"><div class="row"><input type="date" data-p="${b}.date" value="${e.date}">${projSel(b+'.pid',e.pid)}</div>${f('Deskripsi kegiatan',b+'.desc',e.desc)}${ta('Nama yang terlibat (satu per baris)',b+'.people',e.people,4)}<label>Item (jenis · qty · estimasi harga)</label>${e.items.map((x,j)=>`<div class="it2"><input list="jenis" data-p="${b}.items.${j}.jenis" value="${esc(x.jenis)}"><input type="number" data-p="${b}.items.${j}.qty" value="${x.qty}"><input type="number" data-p="${b}.items.${j}.harga" value="${x.harga}"><button class="x" data-act="delPI" data-i="${i}" data-j="${j}">×</button></div>`).join('')}<div class="row"><button data-act="addPI" data-i="${i}">+ Item</button><span>Subtotal <b data-s2="p:${i}"></b></span><button class="x" data-act="delP" data-i="${i}">Hapus</button></div></div>`}).join(''),
+prow:()=>`<div class="row"><button class="pri" data-act="addP">+ Kegiatan</button></div><p class="mut">Total: <b>Rp <span id="tot2"></span></b></p>`+S.petty.rows.map((e,i)=>{const b=`petty.rows.${i}`;return`<div class="card"><div class="row"><input type="date" data-p="${b}.date" value="${e.date}">${projSel(b+'.pid',e.pid)}</div>${f('Deskripsi kegiatan',b+'.desc',e.desc)}${ta('Nama yang terlibat (satu per baris)',b+'.people',e.people,4)}<label>Item (jenis · qty · estimasi harga)</label>${e.items.map((x,j)=>`<div class="it2"><input list="jenis" data-p="${b}.items.${j}.jenis" value="${esc(x.jenis)}"><input type="number" min="0" data-p="${b}.items.${j}.qty" value="${x.qty}"><input type="number" min="0" data-p="${b}.items.${j}.harga" value="${x.harga}"><button class="x" data-act="delPI" data-i="${i}" data-j="${j}">×</button></div>`).join('')}<div class="row"><button data-act="addPI" data-i="${i}">+ Item</button><span>Subtotal <b data-s2="p:${i}"></b></span><button class="x" data-act="delP" data-i="${i}">Hapus</button></div></div>`}).join(''),
 psign:()=>{const lb={a:'Diajukan Oleh',b:'Mengetahui (Direktur)',c:'Finance'};const r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type="range" data-p="${p}" min="${mn}" max="${mx}" step="0.5" value="${v}"></label>`;
  return'<p class="mut">Tanda tangan bisa diseret dan diubah ukurannya langsung di preview tanpa mengubah tabel.</p>'+['a','b','c'].map(k=>{const o=S.petty.sg[k];return`<div class="card"><b>${lb[k]}</b><label>Gambar tanda tangan<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif" data-file="psg:${k}"></label>${r('Ukuran',`petty.sg.${k}.size`,8,120,o.size)}${r('Geser horizontal',`petty.sg.${k}.dx`,-60,60,o.dx)}${r('Geser vertikal',`petty.sg.${k}.dy`,-30,30,o.dy)}<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-p="petty.sg.${k}.rm" ${o.rm!==false?'checked':''}> Hapus latar putih</label><div class="row">${k==='a'&&S.sign.img?'<button data-act="psgCopy">Pakai TTD dari Reimbursement</button>':''}<button class="x" data-act="psgDel" data-k="${k}">Hapus</button></div></div>`}).join('')},
 bdata:()=>{const B=S.barang;return f('Judul form','barang.judul',B.judul)+ta('Kop surat (3 baris, sama dengan Pengajuan Petty Cash)','petty.co',S.petty.co,3)+f('Nama','nama',S.nama)+f('Posisi','barang.posisi',B.posisi)+ta('Detail kebutuhan (satu baris per baris)','barang.detail',B.detail,3)+f('Kota','barang.kota',B.kota)+`<label>Tanggal pembuatan dokumen<input type="date" data-p="barang.tgl" value="${B.tgl}"></label>`+f('Nama Persetujuan (PM/Leader Dept.)','barang.pm',B.pm)+f('Nama Mengetahui (General Manager)','barang.gm',B.gm)+f('Nama Finance','barang.fin',B.fin)+`<label>Minimal baris tabel (baris kosong ditambahkan otomatis)<input type="number" min="0" max="20" data-p="barang.minrows" value="${B.minrows}"></label>`+ta('Catatan (satu baris per baris)','barang.note',B.note,6)},
 brow:()=>`${codeList()}<div class="row"><button class="pri" data-act="addB">+ Barang</button></div><p class="mut">Total: <b>Rp <span id="tot2"></span></b></p>`+S.barang.rows.map((e,i)=>{const b=`barang.rows.${i}`;return`<div class="card">${f('Nama barang',b+'.nama',e.nama)}<div class="row"><label style="margin:0">Kode projek<input list="kodes" data-p="${b}.kode" value="${esc(e.kode)}"></label><button data-act="bKode" data-i="${i}" title="Cari kode proyek" style="align-self:flex-end">🔍</button><label style="margin:0;flex:0 0 70px">Qty<input type="number" min="0" data-p="${b}.qty" value="${e.qty}"></label></div>${ta('Deskripsi',b+'.desc',e.desc,3)}<label>Estimasi harga satuan (Rp)<input type="number" min="0" data-p="${b}.harga" value="${e.harga}"></label>${f('Link rekomendasi (e-commerce)',b+'.link',e.link,'placeholder="https://"')}<div class="row"><span>Jumlah <b data-s2="b:${i}"></b></span><button class="x" data-act="delB" data-i="${i}">Hapus</button></div></div>`}).join(''),
 bsign:()=>{const lb={a:'Diajukan Oleh',b:'Persetujuan (PM/Leader Dept.)',c:'Mengetahui (General Manager)',d:'Finance'};const r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type="range" data-p="${p}" min="${mn}" max="${mx}" step="0.5" value="${v}"></label>`;
  return'<p class="mut">Tanda tangan berada di bawah tanggal dokumen, rata kanan. Seret gambar atau titik hijau di preview untuk memindah / mengubah ukuran.</p>'+['a','b','c','d'].map(k=>{const o=S.barang.sg[k];return`<div class="card"><b>${lb[k]}</b><label>Gambar tanda tangan<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif" data-file="bsg:${k}"></label>${r('Ukuran',`barang.sg.${k}.size`,8,120,o.size)}${r('Geser horizontal',`barang.sg.${k}.dx`,-60,60,o.dx)}${r('Geser vertikal',`barang.sg.${k}.dy`,-30,30,o.dy)}<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-p="barang.sg.${k}.rm" ${o.rm!==false?'checked':''}> Hapus latar putih</label><div class="row">${k==='a'&&S.sign.img?'<button data-act="bsgCopy">Pakai TTD dari Reimbursement</button>':''}<button class="x" data-act="bsgDel" data-k="${k}">Hapus</button></div></div>`}).join('')},
-rdata:()=>{const R=S.report;return f('Judul form','report.judul',R.judul)+ta('Kop surat (3 baris, sama dengan Pengajuan)','petty.co',S.petty.co,3)+f('Nama','nama',S.nama)+f('Posisi','report.posisi',R.posisi)+f('Kegiatan','report.kegiatan',R.kegiatan)+`<label>Pemasukan petty cash (Rp)<input type="number" data-p="report.masuk" value="${R.masuk}"></label>`+ta('Catatan (satu baris per baris; 2 baris pertama tebal)','report.note',R.note,4)},
-rrow:()=>`<div class="row"><button class="pri" data-act="addR">+ Kegiatan</button><button data-act="gojek">⬇ Impor struk / capture</button></div><p class="mut">Pengeluaran: <b>Rp <span id="tot2"></span></b></p>`+S.report.rows.map((e,i)=>{const b=`report.rows.${i}`;return`<div class="card"><div class="row"><input type="date" data-p="${b}.date" value="${e.date}">${projSel(b+'.pid',e.pid)}</div>${ta('Nama yang terlibat (satu per baris)',b+'.people',e.people,4)}${f('Pembahasan',b+'.pem',e.pem)}${ta('Hasil kegiatan (satu per baris)',b+'.hasil',e.hasil,5)}`+e.groups.map((g,gi)=>`<div class="card" style="background:#fff"><div class="row"><input list="jenis" data-p="${b}.groups.${gi}.name" value="${esc(g.name)}" placeholder="Pembelian/Item"><button class="x" data-act="delG" data-i="${i}" data-g="${gi}">× grup</button></div>`+g.lines.map((l,li)=>`<div class="it"><input data-p="${b}.groups.${gi}.lines.${li}.t" value="${esc(l.t)}" placeholder="Transaksi" style="grid-column:1/3"><input type="number" data-p="${b}.groups.${gi}.lines.${li}.a" value="${l.a}"><button class="x" data-act="delL" data-i="${i}" data-g="${gi}" data-l="${li}">×</button></div>`).join('')+`<div class="row"><button data-act="addL" data-i="${i}" data-g="${gi}">+ Baris</button></div></div>`).join('')+`<div class="row"><button data-act="addG" data-i="${i}">+ Grup item</button><span>Subtotal <b data-s2="r:${i}"></b></span><button class="x" data-act="delR" data-i="${i}">Hapus</button></div></div>`}).join('')
+rdata:()=>{const R=S.report;return f('Judul form','report.judul',R.judul)+ta('Kop surat (3 baris, sama dengan Pengajuan)','petty.co',S.petty.co,3)+f('Nama','nama',S.nama)+f('Posisi','report.posisi',R.posisi)+f('Kegiatan','report.kegiatan',R.kegiatan)+`<label>Pemasukan petty cash (Rp)<input type="number" min="0" data-p="report.masuk" value="${R.masuk}"></label>`+ta('Catatan (satu baris per baris; 2 baris pertama tebal)','report.note',R.note,4)},
+rrow:()=>`<div class="row"><button class="pri" data-act="addR">+ Kegiatan</button><button data-act="gojek">⬇ Impor struk / capture</button></div><p class="mut">Pengeluaran: <b>Rp <span id="tot2"></span></b></p>`+S.report.rows.map((e,i)=>{const b=`report.rows.${i}`;return`<div class="card"><div class="row"><input type="date" data-p="${b}.date" value="${e.date}">${projSel(b+'.pid',e.pid)}</div>${ta('Nama yang terlibat (satu per baris)',b+'.people',e.people,4)}${f('Pembahasan',b+'.pem',e.pem)}${ta('Hasil kegiatan (satu per baris)',b+'.hasil',e.hasil,5)}`+e.groups.map((g,gi)=>`<div class="card" style="background:#fff"><div class="row"><input list="jenis" data-p="${b}.groups.${gi}.name" value="${esc(g.name)}" placeholder="Pembelian/Item"><button class="x" data-act="delG" data-i="${i}" data-g="${gi}">× grup</button></div>`+g.lines.map((l,li)=>`<div class="it"><input data-p="${b}.groups.${gi}.lines.${li}.t" value="${esc(l.t)}" placeholder="Transaksi" style="grid-column:1/3"><input type="number" min="0" data-p="${b}.groups.${gi}.lines.${li}.a" value="${l.a}"><button class="x" data-act="delL" data-i="${i}" data-g="${gi}" data-l="${li}">×</button></div>`).join('')+`<div class="row"><button data-act="addL" data-i="${i}" data-g="${gi}">+ Baris</button></div></div>`).join('')+`<div class="row"><button data-act="addG" data-i="${i}">+ Grup item</button><span>Subtotal <b data-s2="r:${i}"></b></span><button class="x" data-act="delR" data-i="${i}">Hapus</button></div></div>`}).join('')
 });
 const _px={proyek:'Proyek'};
-const TABSET={reimb:TABS,petty:{pdata:'Data',prow:'Kebutuhan',psign:'Tanda tangan',bukti:'Lampiran',proyek:'Proyek',kode:'Kode Proyek',umum2:'Umum'},report:{rdata:'Data',rrow:'Pengeluaran',bukti:'Bukti',proyek:'Proyek',kode:'Kode Proyek',umum2:'Umum'},barang:{bdata:'Data',brow:'Barang',bsign:'Tanda tangan',bukti:'Lampiran',kode:'Kode Proyek',umum2:'Umum'},tunj:{tdata:'Data',trow:'Kegiatan',tsign:'Tanda tangan',bukti:'Bukti Aktivitas',kode:'Kode Proyek',umum2:'Umum'}};
+const TABSET={reimb:TABS,petty:{pdata:'Data',prow:'Kebutuhan',psign:'Tanda tangan',bukti:'Lampiran',proyek:'Proyek',kode:'Kode Proyek',umum2:'Umum'},report:{rdata:'Data',rrow:'Pengeluaran',bukti:'Bukti',proyek:'Proyek',kode:'Kode Proyek',umum2:'Umum'},barang:{bdata:'Data',brow:'Barang',bsign:'Tanda tangan',bukti:'Lampiran',kode:'Kode Proyek',umum2:'Umum'},tunj:{tdata:'Data',trow:'Kegiatan',tsign:'Tanda tangan',tpaf:'Paraf',bukti:'Bukti Aktivitas',kode:'Kode Proyek',umum2:'Umum'}};
 
 function renderPanel(){
  $('#tabs').innerHTML=Object.entries(TABSET[S.doc]||TABS).map(([k,v])=>`<button data-act="tab" data-v="${k}" class="${tab===k?'on':''}">${v}</button>`).join('');
@@ -720,6 +739,7 @@ $('#body').addEventListener('input',e=>{
  const t=e.target,p=t.dataset.p;if(t.id==='mq'){mListRender();return}if(t.dataset.tq!=null){tqFilter(t);return}if(!p)return;
  if(t.tagName==='SELECT'&&t.value==='__new'){openPicker(r=>{setP(p,projFromMaster(r).id)});renderPanel();return}
  let v=t.type==='checkbox'?t.checked:(t.type==='number'||t.type==='range')?+t.value:t.value;
+ if(t.type==='number'&&t.min!==''&&v<+t.min){v=+t.min;t.value=v}
  if(t.dataset.max)v=Math.min(+t.dataset.max,Math.max(1,Math.round(v)||1));
  if(t.dataset.split)v=t.value.split('\n');setP(p,v);updTotals();if(p==='sign.rm')updSig();
  if(t.type==='radio')return;
@@ -821,15 +841,15 @@ const SNACK=/snack|donut|donat|j\.?co|martabak|pisang|roti|bakery|cake|kue|desse
 function srcOf(t){t=t.toLowerCase();
  if(/grab/.test(t))return'Grab';
  if(/bluebird|my ?bluebird/.test(t))return'Bluebird';
- if(/gopay|gojek|goride|gocar|gofood|go-?ride|go-?car|\brb-\d|\bf-\d{6}/.test(t))return'Gojek/GoPay';
+ if(/gopay|gojek|goride|gocar|gofood|go[\s-]?ride|go[\s-]?car|\brb-\d|\bf-\d{6}/.test(t))return'Gojek/GoPay';
  if(/e-?money|livin|kcj|kci|jabodetabek/.test(t))return'e-money';
  const o=t.match(/shopeepay|shopeefood|linkaja|\bovo\b|\bdana\b|brimo|\bbca\b|mobile banking|jenius|flazz|tapcash|blu\b|starbucks|tomoro|fore/);return o?o[0].toUpperCase():'Lainnya'}
 function typeOf(t){t=t.toLowerCase();
  if(/grab ?car|car standard|grabcar|car plus|car xl/.test(t))return'Grab Car';
  if(/grab/.test(t))return'Grab';
  if(/bluebird|taxi|taksi/.test(t))return'Bluebird';
- if(/gocar|go-?car/.test(t))return'Go Car';
- if(/goride|go-?ride|gobike|gojek|ojek/.test(t))return'Go Ride';
+ if(/go[\s-]?car/.test(t))return'Go Car';
+ if(/go[\s-]?ride|gobike|gojek|ojek/.test(t))return'Go Ride';
  if(/parking|parkir/.test(t))return'Parkir';
  if(/\blrt\b/.test(t))return'LRT';
  if(/\bkcj\b|\bkci\b|\bkrl\b|commuter|jabodetabek/.test(t))return'KRL';
@@ -868,7 +888,7 @@ function ocrSegs(ws){
  for(const w of a){const c=(w.y0+w.y1)/2,l=L[L.length-1];if(l&&Math.abs(c-l.y)<=tol){l.w.push(w);l.y=l.w.reduce((q,x)=>q+(x.y0+x.y1)/2,0)/l.w.length}else L.push({y:c,w:[w]})}
  const out=[];L.forEach(l=>{l.w.sort((p,q)=>p.x0-q.x0);let cur=null;l.w.forEach(w=>{if(cur&&w.x0-cur.x1>Math.max(.045,mh*2.2)){out.push(cur);cur=null}if(!cur)cur={y:l.y,x0:w.x0,x1:w.x1,t:[]};cur.t.push(w.s);cur.x1=w.x1});if(cur)out.push(cur)});
  return out.map(g=>({y:g.y,x0:g.x0,x1:g.x1,h:mh,s:g.t.join(' ').replace(/\s+/g,' ').trim()})).filter(g=>g.s)}
-const cleanPlace=s=>String(s||'').replace(/^(?:[^A-Za-z0-9(]+\s*|[A-Za-z0-9][^A-Za-z0-9\s]*\s+|[a-z0-9]{2}[^A-Za-z0-9\s]*\s+|[A-Za-z0-9]{1,2}[^A-Za-z0-9\s]+\s+)+/,'').replace(/\s+[^A-Za-z0-9)]+$/,'').trim();
+const cleanPlace=s=>String(s||'').replace(/^(?:[^A-Za-z0-9(]+\s*|[A-Za-z0-9][^A-Za-z0-9\s]*\s+|[a-z0-9]{2}[^A-Za-z0-9\s]*\s+|(?!St\.\s)[A-Za-z0-9]{1,2}[^A-Za-z0-9\s]+\s+)+/,'').replace(/\s+[^A-Za-z0-9)]+$/,'').trim();
 function parseGeneric0(ws,reds,meta){
  reds=reds||[];meta=meta||{};const L=ocrLines(ws);if(!L.length)return[];
  const ref=meta.fileDate||new Date(),lh=L.reduce((q,l)=>q+l.h,0)/L.length,all=L.map(l=>l.s).join('\n'),src=srcOf(all);
@@ -1033,7 +1053,7 @@ function gRender(){
  $('#gtab').innerHTML=G.length?`<thead><tr><th></th><th>Tanggal</th><th>Jam</th><th>Sumber</th><th>Masuk ke</th><th>Jenis</th><th>Asal / Keterangan</th><th>Tujuan / Lokasi</th><th>Tarif (Rp)</th><th>Proyek</th><th>Catatan</th></tr></thead><tbody>`+G.map((r,i)=>{const a=`data-gi="${i}"`;
   return`<tr class="${r.dup?'dup':''}" data-row="${i}" title="${esc(r.ref)}"><td><input type="checkbox" ${a} data-gk="on" ${r.on?'checked':''} ${r.dup?'disabled':''}></td><td><input type="date" ${a} data-gk="date" value="${r.date}"></td><td class="n">${r.time}${r.img?` <span title="${esc(r.imgName||'capture')}" style="cursor:default">🖼</span>`:''}</td><td class="n mut">${esc(r.src||'')}</td>
   <td><select ${a} data-gk="target"><option value="reimb" ${r.target!=='report'?'selected':''}>Reimbursement</option><option value="report" ${r.target==='report'?'selected':''}>Report Petty Cash</option></select></td>
-  <td style="width:104px"><input list="tipe" ${a} data-gk="t" value="${esc(r.t||'Go Ride')}"></td><td><input ${a} data-gk="o" value="${esc(r.o)}"></td><td><input ${a} data-gk="d" value="${esc(r.d)}"></td><td style="width:92px"><input type="number" ${a} data-gk="amt" value="${r.amt}"></td><td><select ${a} data-gk="pid">${recOpts(r)}</select>${r.why?`<div class="mut why">${esc(r.why)}</div>`:''}</td><td class="mut">${r.dup?'sudah ada di form':esc(r.note||'')}</td></tr>`}).join('')+'</tbody>'
+  <td style="width:104px"><input list="tipe" ${a} data-gk="t" value="${esc(r.t||'Go Ride')}"></td><td><input ${a} data-gk="o" value="${esc(r.o)}"></td><td><input ${a} data-gk="d" value="${esc(r.d)}"></td><td style="width:92px"><input type="number" min="0" ${a} data-gk="amt" value="${r.amt}"></td><td><select ${a} data-gk="pid">${recOpts(r)}</select>${r.why?`<div class="mut why">${esc(r.why)}</div>`:''}</td><td class="mut">${r.dup?'sudah ada di form':esc(r.note||'')}</td></tr>`}).join('')+'</tbody>'
   :'<tbody><tr><td class="mut" style="padding:14px">Belum ada transaksi. Pilih file di atas.</td></tr></tbody>';
  gSum();gPrev()}
 function gDesc(r){const k=projKey(S.projects.find(x=>x.id===r.pid)),tag=n=>/^learning center/i.test(n)&&k&&!/\(/.test(n)?`${n} (${k})`:n;return r.d?`${tag(r.o)} - ${tag(r.d)}`:tag(r.o)}
@@ -1061,7 +1081,7 @@ function gCommit(){
 $('#gsum').addEventListener('change',e=>{if(e.target.id==='gbukti')gB=e.target.checked});
 $('#gtab').addEventListener('input',e=>{const t=e.target,i=t.dataset.gi,k=t.dataset.gk;if(i==null||!k)return;
  if(k==='pid'&&t.value==='__new'){t.value=G[i].pid;openPicker(r=>{G[i].pid=projFromMaster(r).id;gRender()});return}
- G[i][k]=t.type==='checkbox'?t.checked:t.type==='number'?(+t.value||0):t.value;if(k==='pid'){const w=(G[i].rec||[]).find(x=>x.v===t.value);G[i].why=w?'★ '+w.why:'';gRender();return}gSum()});
+ if(t.type==='number'&&+t.value<0)t.value=0;G[i][k]=t.type==='checkbox'?t.checked:t.type==='number'?(+t.value||0):t.value;if(k==='pid'){const w=(G[i].rec||[]).find(x=>x.v===t.value);G[i].why=w?'★ '+w.why:'';gRender();return}gSum()});
 $('#gmodal').addEventListener('click',e=>{const k=e.target.dataset.g;
  if(e.target.id==='gmodal'||k==='x')$('#gmodal').style.display='none';
  if(k==='all'){G.forEach(r=>{if(!r.dup&&r.amt>0)r.on=true});gRender()}
@@ -1348,13 +1368,19 @@ trow:()=>{const T=S.tunj;return`${codeList()}
  <div class="row"><label style="margin:0">Jam mulai<input data-p="${b}.mulai" value="${esc(e.mulai)}" placeholder="19.00"></label><label style="margin:0">Jam berakhir<input data-p="${b}.selesai" value="${esc(e.selesai)}" placeholder="21.00"></label></div>
  <label>Karyawan (pilih jabatan → nama)</label>${e.people.map((p,j)=>`<div class="pcard"><input class="tq" data-tq="${i}:${j}" placeholder="🔍 cari nama / jabatan…" autocomplete="off"><div class="it3"><select data-p="${b}.people.${j}.jf"><option value="">Semua jabatan</option>${jabList().map(x=>`<option ${x===p.jf?'selected':''}>${esc(x)}</option>`).join('')}</select><select data-p="${b}.people.${j}.nama" data-staff="${i}:${j}">${nameOpts(p.nama,p.jf,'')}</select><button class="x" data-act="tDelP" data-i="${i}" data-j="${j}">×</button></div><input data-p="${b}.people.${j}.jabatan" value="${esc(p.jabatan)}" placeholder="Jabatan (terisi otomatis, bisa diubah)"></div>`).join('')}
  <div class="row"><button data-act="tAddP" data-i="${i}">＋ Orang</button><button data-act="tDup" data-i="${i}">Duplikat ke hari berikutnya</button><button class="x" data-act="tDel" data-i="${i}">Hapus</button></div></div>`}).join('')},
-tsign:()=>{const T=S.tunj,lb={pm:T.pmLabel,lead:'Lead. Teknikal',mgr:'Manager (Disetujui Oleh)'};const r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type="range" data-p="${p}" min="${mn}" max="${mx}" step="0.5" value="${v}"></label>`;
+tpaf:()=>{const T=S.tunj,r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type="range" data-p="${p}" min="${mn}" max="${mx}" step="0.5" value="${v}"></label>`;
+ const used=[...new Set(T.rows.flatMap(e=>e.people.map(p=>nrm(p.nama))).filter(Boolean))],usedK=new Set(used.map(pkey)),jb={};staffList().forEach(x=>jb[pkey(x.nama)]=x.jabatan);
+ const others=staffList().map(x=>x.nama).filter((n,i,a)=>!usedK.has(pkey(n))&&a.findIndex(m=>pkey(m)===pkey(n))===i);
+ const card=n=>{const k=pkey(n),o=T.paraf[k]||(T.paraf[k]=pfDef());return`<div class="card"><b>${esc(n)}</b>${jb[k]?` <span class="mut">· ${esc(jb[k])}</span>`:''}${o.img?' <span class="badge">✓ paraf ada</span>':''}<label>Gambar paraf<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif" data-file="tpf:${k}"></label>${r('Ukuran',`tunj.paraf.${k}.size`,5,60,o.size)}${r('Geser horizontal',`tunj.paraf.${k}.dx`,-30,30,o.dx)}${r('Geser vertikal',`tunj.paraf.${k}.dy`,-10,10,o.dy)}<label class="ck"><input type="checkbox" data-p="tunj.paraf.${k}.rm" ${o.rm!==false?'checked':''}> Hapus latar putih</label><div class="row">${nkey(n)===nkey(S.nama)&&S.sign.img?`<button data-act="tpfSelf" data-k="${k}">Pakai TTD saya</button>`:''}<button class="x" data-act="tpfDel" data-k="${k}">Hapus</button></div></div>`};
+ const has=n=>(T.paraf[pkey(n)]||{}).img?1:0;
+ return`<p class="mut">Unggah gambar paraf per nama. Satu gambar melekat ke satu nama dan dipakai di semua tanggal; tersusun otomatis di kolom Paraf Karyawan, dan bisa digeser/diubah ukurannya langsung di preview.</p><h3 style="margin:12px 0 4px;font-size:13px">Dipakai di Kegiatan (${used.length}) · ${used.filter(has).length} sudah ada paraf</h3>`+(used.map(card).join('')||'<p class="mut">Belum ada nama di tab Kegiatan. Isi nama di tab Kegiatan, atau unggah paraf dari daftar di bawah.</p>')+
+ `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Karyawan lain di Daftar Tim (${others.length}) · ${others.filter(has).length} sudah ada paraf</summary>${others.map(card).join('')}</details>`},
+ tsign:()=>{const T=S.tunj,lb={pm:T.pmLabel,lead:'Lead. Teknikal',mgr:'Manager (Disetujui Oleh)'};const r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type="range" data-p="${p}" min="${mn}" max="${mx}" step="0.5" value="${v}"></label>`;
  return`<label>Label kolom kedua<select data-p="tunj.pmLabel" data-rp="1"><option ${T.pmLabel==='Project Manager'?'selected':''}>Project Manager</option><option ${T.pmLabel==='User Client'?'selected':''}>User Client</option></select></label>
  ${f(T.pmLabel+' (nama)','tunj.pm',T.pm)}${f('Lead. Teknikal (nama)','tunj.lead',T.lead)}${f('Manager (nama)','tunj.mgr',T.mgr)}${f('HRD (nama, opsional)','tunj.hrd',T.hrd)}${f('Finance (nama, opsional)','tunj.fin',T.fin)}
  <label class="ck"><input type="checkbox" data-p="tunj.parafSelf" ${T.parafSelf?'checked':''}> Bila paraf belum diunggah, pakai tanda tangan saya (tab Reimbursement) untuk nama “${esc(S.nama)}”</label>
  <p class="mut">Gambar tanda tangan / paraf bisa diseret dan diubah ukurannya langsung di preview.</p>
- <h3 style="margin:12px 0 4px;font-size:13px">Paraf karyawan</h3><p class="mut">Satu gambar melekat ke satu nama dan dipakai di semua tanggal. Semua paraf tersusun otomatis rata di dalam satu kolom Paraf Karyawan; ukuran dan posisinya masih bisa diatur.</p>`+
- ([...new Set(T.rows.flatMap(e=>e.people.map(p=>nrm(p.nama))).filter(Boolean))].map(n=>{const k=pkey(n),o=T.paraf[k]||(T.paraf[k]=pfDef());return`<div class="card"><b>${esc(n)}</b><label>Gambar paraf<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif" data-file="tpf:${k}"></label>${r('Ukuran',`tunj.paraf.${k}.size`,5,60,o.size)}${r('Geser horizontal',`tunj.paraf.${k}.dx`,-30,30,o.dx)}${r('Geser vertikal',`tunj.paraf.${k}.dy`,-10,10,o.dy)}<label class="ck"><input type="checkbox" data-p="tunj.paraf.${k}.rm" ${o.rm!==false?'checked':''}> Hapus latar putih</label><div class="row">${nkey(n)===nkey(S.nama)&&S.sign.img?`<button data-act="tpfSelf" data-k="${k}">Pakai TTD saya</button>`:''}<button class="x" data-act="tpfDel" data-k="${k}">Hapus</button></div></div>`}).join('')||'<p class="mut">Belum ada nama di tab Kegiatan.</p>')+
+ <p class="mut" style="background:#e6f2eb;border-radius:8px;padding:8px 10px">Paraf karyawan ada di tab <b>Paraf</b>.</p>`+
  '<h3 style="margin:12px 0 4px;font-size:13px">Tanda tangan penandatangan</h3>'+
  ['pm','lead','mgr'].map(k=>{const o=T.sg[k];return`<div class="card"><b>${esc(lb[k])}</b><label>Gambar tanda tangan<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif" data-file="tsg:${k}"></label>${r('Ukuran',`tunj.sg.${k}.size`,8,80,o.size)}${r('Geser horizontal',`tunj.sg.${k}.dx`,-30,30,o.dx)}${r('Geser vertikal',`tunj.sg.${k}.dy`,-20,20,o.dy)}<label class="ck"><input type="checkbox" data-p="tunj.sg.${k}.rm" ${o.rm!==false?'checked':''}> Hapus latar putih</label><div class="row">${k==='pm'&&S.sign.img?'<button data-act="tsgCopy">Pakai TTD saya</button>':''}<button class="x" data-act="tsgDel" data-k="${k}">Hapus</button></div></div>`}).join('')}
 });
@@ -1418,7 +1444,7 @@ document.addEventListener('click',e=>{
 const zoom=$('#zoom');
 function setZoom(z){document.documentElement.style.setProperty('--z',z);zoom.value=z}
 zoom.addEventListener('input',()=>setZoom(zoom.value));
-setZoom(Math.max(.4,Math.min(1.2,(innerWidth-450-60)/1180)).toFixed(2));
+function fitZoom(){setZoom((innerWidth<=900?Math.max(.2,Math.min(1,(innerWidth-24)/1200)):Math.max(.4,Math.min(1.2,(innerWidth-450-60)/1180))).toFixed(2))}fitZoom();let _fw=innerWidth;addEventListener('resize',()=>{if((_fw<=900)!==(innerWidth<=900)||innerWidth<=900&&Math.abs(_fw-innerWidth)>40)fitZoom();_fw=innerWidth});
 const cmpEl=$('#cmp');cmpEl.value=S.cmp||'sedang';cmpEl.addEventListener('change',()=>{S.cmp=cmpEl.value;save()});
 renderPanel();draw();updSig();
 if(M().auto!==false&&(!M().synced||Date.now()-new Date(M().synced)>6*36e5))setTimeout(()=>syncMaster(true),800);
