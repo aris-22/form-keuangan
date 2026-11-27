@@ -25,6 +25,8 @@ button.x{padding:4px 8px;color:#a33}
 .row>*{flex:1}.row>button{flex:0 0 auto}
 .card{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;background:#fafbfa}
 .it{display:grid;grid-template-columns:78px 1fr 72px 28px;gap:4px;margin:4px 0}
+.it.rr{grid-template-columns:1fr 104px 78px 28px}.it.rr select{font-size:11px;padding:4px}
+#grep .row{align-items:end;gap:10px;margin:6px 0}
 .mut{color:var(--mut);font-size:12px;margin:6px 0}
 .thumb{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px;margin:4px 0}
 .thumb img{width:56px;height:40px;object-fit:cover;border-radius:4px}
@@ -251,6 +253,7 @@ table.tsg{width:100%;border-collapse:collapse;table-layout:fixed}
 <div id="gmodal"><div class="mbox"><h2>Impor tarif / bukti pembayaran</h2>
  <div class="row" id="gdrop"><div class="dz">⬇ <b>Tarik &amp; lepas</b> file ke mana saja di jendela ini, atau pilih file:</div><label style="margin:0;flex:1">Upload laporan Gojek (PDF) dan/atau capture: Gojek/GoFood, Grab, Bluebird, GoPay, e-money, aplikasi kopi, dll. (boleh banyak file)<input type="file" id="gfile" multiple accept="application/pdf,.pdf,image/*,.heic,.heif,.avif,.webp,.bmp,.gif"></label></div>
  <p class="mut" id="gstat">PDF dibaca langsung (paling akurat). Capture dibaca dengan OCR: riwayat (banyak transaksi) maupun detail/struk (satu transaksi). Struk makanan/kopi otomatis diarahkan ke Report Petty Cash (bisa diubah di kolom “Masuk ke”). Baris dicoret merah dan top-up/transfer otomatis tidak dipilih.</p>
+ <div id="grep"></div>
  <div class="gsplit"><div class="gwrap"><table class="gt" id="gtab"></table></div><aside id="gprev"><div class="mut">Klik baris untuk melihat capture sumbernya.</div></aside></div>
  <div class="row"><span id="gsum" style="flex:1"></span><button data-g="all">Pilih semua</button><button data-g="none">Kosongkan</button><button class="pri" data-g="ok">Masukkan ke form</button><button data-g="x">Tutup</button></div>
 </div></div>
@@ -258,7 +261,7 @@ table.tsg{width:100%;border-collapse:collapse;table-layout:fixed}
  <input id="pq" placeholder="🔍 Ketik kode, nama customer, atau nama proyek…">
  <div class="row"><select id="pcust"></select><span id="pinfo" class="mut" style="flex:0 0 auto"></span></div>
  <div id="plist"></div><div class="row"><span class="mut" style="flex:1">Enter = pilih hasil teratas · Esc = tutup</span><button data-pk="x">Tutup</button></div></div></div>
-<datalist id="jenis"><option>Transportasi</option><option>Makan Siang</option><option>Makan Malam</option><option>Sarapan</option><option>Kopi</option><option>Snack</option><option>Konsumsi</option></datalist>
+<datalist id="jenis"><option>Transportasi</option><option>Makan Pagi</option><option>Makan Siang</option><option>Makan Malam</option><option>Snack</option><option>Lainnya</option></datalist>
 <datalist id="tipe"><option>Go Ride</option><option>Go Car</option><option>Grab</option><option>Grab Car</option><option>Bluebird</option><option>KRL</option><option>LRT</option><option>MRT</option><option>TransJakarta</option><option>Parkir</option><option>Tol</option><option>Bensin</option><option>Makan Siang</option><option>Makan Malam</option><option>Kopi</option><option>Snack</option></datalist>
 <script>
 const $=s=>document.querySelector(s), PW=277, PH=189, KEY='reimb_v1';
@@ -736,9 +739,15 @@ brow:()=>`${codeList()}<div class="row"><button class="pri" data-act="addB">+ Ba
 bsign:()=>{const lb={a:'Diajukan Oleh',b:'Persetujuan (PM/Leader Dept.)',c:'Mengetahui (General Manager)',d:'Finance'};const r=(l,p,mn,mx,v)=>`<label>${l}: ${v} mm<input type="range" data-p="${p}" min="${mn}" max="${mx}" step="0.5" value="${v}"></label>`;
  return'<p class="mut">Tanda tangan berada di bawah tanggal dokumen, rata kanan. Seret gambar atau titik hijau di preview untuk memindah / mengubah ukuran.</p>'+['a','b','c','d'].map(k=>{const o=S.barang.sg[k];return`<div class="card"><b>${lb[k]}</b><label>Gambar tanda tangan<input type="file" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif" data-file="bsg:${k}"></label>${r('Ukuran',`barang.sg.${k}.size`,8,120,o.size)}${r('Geser horizontal',`barang.sg.${k}.dx`,-60,60,o.dx)}${r('Geser vertikal',`barang.sg.${k}.dy`,-30,30,o.dy)}<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-p="barang.sg.${k}.rm" ${o.rm!==false?'checked':''}> Hapus latar putih</label><div class="row">${k==='a'&&S.sign.img?'<button data-act="bsgCopy">Pakai TTD dari Reimbursement</button>':''}<button class="x" data-act="bsgDel" data-k="${k}">Hapus</button></div></div>`}).join('')},
 rdata:()=>{const R=S.report;return f('Judul form','report.judul',R.judul)+ta('Kop surat (3 baris, sama dengan Pengajuan)','petty.co',S.petty.co,3)+f('Nama','nama',S.nama)+f('Posisi','report.posisi',R.posisi)+f('Kegiatan','report.kegiatan',R.kegiatan)+`<label>Pemasukan petty cash (Rp)<input type="number" min="0" data-p="report.masuk" value="${R.masuk}"></label>`+ta('Catatan (satu baris per baris; 2 baris pertama tebal)','report.note',R.note,4)},
-rrow:()=>`<div class="row"><button class="pri" data-act="addR">+ Kegiatan</button><button class="pri" data-act="gojek">⬇ Impor OCR (struk / capture / PDF)</button><button data-act="addR">+ Isi sendiri</button></div><p class="mut">Pengeluaran: <b>Rp <span id="tot2"></span></b></p>`+S.report.rows.map((e,i)=>{const b=`report.rows.${i}`;return`<div class="card"><div class="row"><input type="date" data-p="${b}.date" value="${e.date}">${projSel(b+'.pid',e.pid)}</div>${ta('Nama yang terlibat (satu per baris)',b+'.people',e.people,4)}${f('Pembahasan',b+'.pem',e.pem)}${ta('Hasil kegiatan (satu per baris)',b+'.hasil',e.hasil,5)}`+e.groups.map((g,gi)=>`<div class="card" style="background:#fff"><div class="row"><input list="jenis" data-p="${b}.groups.${gi}.name" value="${esc(g.name)}" placeholder="Pembelian/Item"><button class="x" data-act="delG" data-i="${i}" data-g="${gi}">× grup</button></div>`+g.lines.map((l,li)=>`<div class="it"><input data-p="${b}.groups.${gi}.lines.${li}.t" value="${esc(l.t)}" placeholder="Transaksi" style="grid-column:1/3"><input type="number" min="0" data-p="${b}.groups.${gi}.lines.${li}.a" value="${l.a}"><button class="x" data-act="delL" data-i="${i}" data-g="${gi}" data-l="${li}">×</button></div>`).join('')+`<div class="row"><button data-act="addL" data-i="${i}" data-g="${gi}">+ Baris</button></div></div>`).join('')+`<div class="row"><button data-act="addG" data-i="${i}">+ Grup item</button><span>Subtotal <b data-s2="r:${i}"></b></span><button class="x" data-act="delR" data-i="${i}">Hapus</button></div></div>`}).join('')
+rrow:()=>`<div class="row"><button class="pri" data-act="addR">+ Kegiatan</button><button class="pri" data-act="gojek">⬇ Impor OCR (struk / capture / PDF)</button><button data-act="addR">+ Isi sendiri</button></div><p class="mut">Pengeluaran: <b>Rp <span id="tot2"></span></b></p>`+S.report.rows.map((e,i)=>{const b=`report.rows.${i}`;return`<div class="card"><div class="row"><input type="date" data-p="${b}.date" value="${e.date}">${projSel(b+'.pid',e.pid)}</div>${ta('Nama yang terlibat (satu per baris)',b+'.people',e.people,4)}${f('Pembahasan',b+'.pem',e.pem)}${ta('Hasil kegiatan (satu per baris)',b+'.hasil',e.hasil,5)}`+e.groups.map((g,gi)=>`<div class="card" style="background:#fff"><div class="row"><input list="jenis" data-p="${b}.groups.${gi}.name" value="${esc(g.name)}" placeholder="Pembelian/Item"><button class="x" data-act="delG" data-i="${i}" data-g="${gi}">× grup</button></div>`+g.lines.map((l,li)=>`<div class="it rr"><input data-p="${b}.groups.${gi}.lines.${li}.t" value="${esc(l.t)}" placeholder="Transaksi">${mvSel(e,i,gi,li)}<input type="number" min="0" data-p="${b}.groups.${gi}.lines.${li}.a" value="${l.a}"><button class="x" data-act="delL" data-i="${i}" data-g="${gi}" data-l="${li}">×</button></div>`).join('')+`<div class="row"><button data-act="addL" data-i="${i}" data-g="${gi}">+ Baris</button></div></div>`).join('')+`<div class="row"><button data-act="addG" data-i="${i}">+ Grup item</button><span>Subtotal <b data-s2="r:${i}"></b></span><button class="x" data-act="delR" data-i="${i}">Hapus</button></div></div>`}).join('')
 });
 const _px={proyek:'Proyek'};
+function mvSel(e,i,gi,li){const cur=e.groups[gi].name,names=[...new Set([...JR,...e.groups.map(g=>g.name).filter(Boolean)])].filter(n=>n!==cur);
+ return`<select data-mv="${i}|${gi}|${li}" title="Pindahkan baris ke jenis lain"><option value="">⇄ pindah…</option>${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.mv||!t.value)return;
+ const[i,gi,li]=t.dataset.mv.split('|').map(Number),e0=S.report.rows[i];if(!e0)return;const g=e0.groups[gi],name=t.value;
+ const[ln]=g.lines.splice(li,1);let d=e0.groups.find(x=>x.name===name);if(!d){d={name,lines:[]};e0.groups.push(d)}d.lines.push(ln);
+ if(!g.lines.length)e0.groups.splice(e0.groups.indexOf(g),1);e0.groups.sort((x,y)=>jrIdx(x.name)-jrIdx(y.name));renderPanel();draw()});
 const TABSET={reimb:TABS,petty:{pdata:'Data',prow:'Kebutuhan',psign:'Tanda tangan',bukti:'Lampiran',proyek:'Proyek',kode:'Kode Proyek',umum2:'Umum'},report:{rdata:'Data',rrow:'Pengeluaran',bukti:'Bukti',proyek:'Proyek',kode:'Kode Proyek',umum2:'Umum'},barang:{bdata:'Data',brow:'Barang',bsign:'Tanda tangan',bukti:'Lampiran',kode:'Kode Proyek',umum2:'Umum'},tunj:{tdata:'Data',trow:'Kegiatan',tsign:'Tanda tangan',tpaf:'Paraf',bukti:'Bukti Aktivitas',kode:'Kode Proyek',umum2:'Umum'}};
 
 function renderPanel(){
@@ -1058,6 +1067,18 @@ const recOpts=r=>{const rec=(r.rec||[]).filter(x=>String(x.v).startsWith('m:')||
  return(rec.length?`<optgroup label="★ Saran">${rec.map(x=>`<option value="${esc(x.v)}" ${x.v===r.pid?'selected':''}>${esc(recLabel(x.v))}</option>`).join('')}</optgroup><optgroup label="Semua proyek aktif">`:'')+projOpts(String(r.pid).startsWith('m:')?'':r.pid)+(rec.length?'</optgroup>':'')};
 
 let gB=true,gPv=-1;
+const JR=['Transportasi','Makan Pagi','Makan Siang','Makan Malam','Snack','Lainnya'],jrIdx=n=>{const i=JR.indexOf(n);return i<0?99:i};
+const jrNorm=v=>{v=String(v||'').trim();const h=JR.find(x=>x.toLowerCase()===v.toLowerCase());return h||v};
+let gR={date:'',pid:''};
+function guessJr(r){
+ const food=r.kind==='food'||!typeOf(r.t);if(!food)return'Transportasi';
+ const hh=+String(r.time||'').split(':')[0],txt=`${r.o||''} ${r.d||''} ${r.t||''}`;
+ if(/snack|kopi|coffee|cafe|caf[eé]|kue|roti|bakery|martabak|jus\b|juice|minum|boba|teh\b|donut|cake|dessert|es krim|ice cream|gorengan/i.test(txt))return'Snack';
+ if(/sarapan|breakfast|pagi/i.test(txt))return'Makan Pagi';
+ if(isNaN(hh))return'Makan Siang';
+ return hh<10?'Makan Pagi':hh<15?'Makan Siang':'Makan Malam'}
+function gRInit(){const on=G.filter(r=>r.on&&!r.dup),top=(k)=>{const m={};on.forEach(r=>{if(r[k])m[r[k]]=(m[r[k]]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||''};
+ if(!gR.date)gR.date=top('date');if(!gR.pid)gR.pid=top('pid')||(S.projects[0]||{}).id||''}
 function rawImg(b){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const src=fr.result,im=new Image();im.onload=()=>res({src,ar:im.width/im.height});im.onerror=()=>res(null);im.src=src};fr.onerror=()=>res(null);fr.readAsDataURL(b)})}
 function gPrev(){const box=$('#gprev');if(!box)return;if(gPv>=G.length)gPv=-1;if(gPv<0)gPv=G.findIndex(r=>r.img);const r=G[gPv];
  box.innerHTML=r&&r.img?`<div class="mut" style="margin-bottom:4px">Capture: <b>${esc(r.imgName||'')}</b> · klik gambar untuk zoom</div><img id="gpimg" src="${r.img}">`:'<div class="mut">Klik baris untuk melihat capture sumbernya.</div>';
@@ -1066,7 +1087,16 @@ function gDup(){const have=new Set([...S.entries.flatMap(e=>e.items.map(x=>x.ref
 function gSum(){const s=G.filter(r=>r.on&&!r.dup),rb=s.filter(r=>r.target!=='report'),rp=s.filter(r=>r.target==='report'),t=a=>fmt(a.reduce((q,r)=>q+(+r.amt||0),0));
  const ni=new Set(s.map(r=>r.img).filter(Boolean)).size;
  $('#gsum').innerHTML=`<b>${s.length}</b> dari ${G.length} dipilih · Reimbursement <b>Rp ${t(rb)}</b> · Report Petty Cash <b>Rp ${t(rp)}</b><br><label class="ck" style="margin:2px 0"><input type="checkbox" id="gbukti" ${gB?'checked':''}> Lampirkan capture sebagai bukti transaksi (${ni} gambar)</label>`}
+function gRenderR(){
+ const sc=G.find(r=>r.on&&!r.dup)||G[0]||{},ph=G.length?`<div class="row card" style="padding:8px 10px;background:#f4faf6"><label style="margin:0">Tanggal kegiatan<input type="date" id="gRdate" value="${gR.date}"></label><label style="margin:0;flex:1">Proyek<select id="gRpid">${recOpts({rec:sc.rec,pid:gR.pid})}</select></label><span class="mut" style="flex:1 0 100%">Petty cash hanya 1 hari: semua transaksi yang dicentang masuk ke satu kegiatan ini. Atur <b>Jenis</b> tiap baris (Transportasi, Makan Pagi/Siang/Malam, Snack, Lainnya, atau ketik sendiri).</span></div>`:'';
+ $('#grep').innerHTML=ph;
+ $('#gtab').innerHTML=G.length?`<thead><tr><th></th><th>Jam</th><th>Sumber</th><th>Jenis</th><th>Asal / Keterangan</th><th>Tujuan / Lokasi</th><th>Tarif (Rp)</th><th>Catatan</th></tr></thead><tbody>`+G.map((r,i)=>{const a=`data-gi="${i}"`;
+  return`<tr class="${r.dup?'dup':''}" data-row="${i}" title="${esc(r.ref)}"><td><input type="checkbox" ${a} data-gk="on" ${r.on?'checked':''} ${r.dup?'disabled':''}></td><td class="n">${esc(r.date)}<br>${r.time}${r.img?` <span title="${esc(r.imgName||'capture')}" style="cursor:default">🖼</span>`:''}</td><td class="n mut">${esc(r.src||'')}</td>
+  <td style="width:118px"><input list="jenis" ${a} data-gk="jr" value="${esc(r.jr||guessJr(r))}"></td><td><input ${a} data-gk="o" value="${esc(r.o)}"></td><td><input ${a} data-gk="d" value="${esc(r.d)}"></td><td style="width:92px"><input type="number" min="0" ${a} data-gk="amt" value="${r.amt}"></td><td class="mut">${r.dup?'sudah ada di form':esc(r.note||'')}</td></tr>`}).join('')+'</tbody>'
+  :'<tbody><tr><td class="mut" style="padding:14px">Belum ada transaksi. Pilih file di atas.</td></tr></tbody>';
+ gSum();gPrev()}
 function gRender(){
+ if(S.doc==='report'){gRInit();return gRenderR()}$('#grep').innerHTML='';
  
  $('#gtab').innerHTML=G.length?`<thead><tr><th></th><th>Tanggal</th><th>Jam</th><th>Sumber</th><th>Masuk ke</th><th>Jenis</th><th>Asal / Keterangan</th><th>Tujuan / Lokasi</th><th>Tarif (Rp)</th><th>Proyek</th><th>Catatan</th></tr></thead><tbody>`+G.map((r,i)=>{const a=`data-gi="${i}"`;
   return`<tr class="${r.dup?'dup':''}" data-row="${i}" title="${esc(r.ref)}"><td><input type="checkbox" ${a} data-gk="on" ${r.on?'checked':''} ${r.dup?'disabled':''}></td><td><input type="date" ${a} data-gk="date" value="${r.date}"></td><td class="n">${r.time}${r.img?` <span title="${esc(r.imgName||'capture')}" style="cursor:default">🖼</span>`:''}</td><td class="n mut">${esc(r.src||'')}</td>
@@ -1078,24 +1108,28 @@ function gDesc(r){const k=projKey(S.projects.find(x=>x.id===r.pid)),tag=n=>/^lea
 function gCommit(){
  const sel=G.filter(r=>r.on&&!r.dup).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  if(!sel.length)return alert('Belum ada transaksi yang dipilih.');let nR=0,nP=0;
+ if(String(gR.pid).startsWith('m:')){const m=mFind(gR.pid.slice(2));gR.pid=m?projFromMaster(m).id:(S.projects[0]||{}).id}
  sel.forEach(r=>{if(String(r.pid).startsWith('m:')){const m=mFind(r.pid.slice(2));r.pid=m?projFromMaster(m).id:(S.projects[0]||{}).id;G.forEach(x=>{if(x.pid==='m:'+(m&&m.code))x.pid=r.pid})}});
  sel.forEach(r=>{
-  if(r.target==='report'){nP++;
-   let e=S.report.rows.find(x=>x.date===r.date&&x.pid===r.pid);
-   if(!e){const base=[...S.report.rows].reverse().find(x=>x.pid===r.pid);e={id:uid(),date:r.date,pid:r.pid,people:base?base.people:'',pem:base?base.pem:'',hasil:'',groups:[]};S.report.rows.push(e)}
+  if(r.target==='report'){nP++;const dt=gR.date||r.date,pid=gR.pid||r.pid;
+   let e=S.report.rows.find(x=>x.date===dt&&x.pid===pid);
+   if(!e){const base=[...S.report.rows].reverse().find(x=>x.pid===pid);e={id:uid(),date:dt,pid,people:base?base.people:'',pem:base?base.pem:'',hasil:'',groups:[]};S.report.rows.push(e)}
    e.groups=e.groups.filter(g=>g.lines.some(l=>l.t||+l.a));
-   const food=r.kind==='food'||!typeOf(r.t),gname=food?(r.d?`${r.t} [${r.d}]`:r.t):'Transportasi';
+   const gname=jrNorm(r.jr)||guessJr(r);
    let g=e.groups.find(x=>x.name===gname);if(!g){g={name:gname,lines:[]};e.groups.push(g)}
-   g.lines.push({t:food?r.o:`${r.t} : ${gDesc(r)}`,a:+r.amt||0,ref:r.ref});return}
+   e.groups.sort((x,y)=>jrIdx(x.name)-jrIdx(y.name));
+   const tr=gname==='Transportasi';
+   g.lines.push({t:tr?`${typeOf(r.t)?r.t:'Transportasi'} : ${gDesc(r)}`:(r.d?gDesc(r):r.o),a:+r.amt||0,ref:r.ref});return}
   nR++;let e=S.entries.find(x=>x.date===r.date&&x.pid===r.pid);
   if(!e){const base=[...S.entries].reverse().find(x=>x.date===r.date)||S.entries[S.entries.length-1];
    e={id:uid(),date:r.date,pid:r.pid,pem:base?base.pem:'Monitoring - Development',hasil:base?base.hasil:'Done',items:[]};S.entries.push(e)}
   e.items.push({t:r.t||(r.kind==='food'?'Konsumsi':'Go Ride'),d:gDesc(r),a:+r.amt||0,ref:r.ref})});
  let nB=0;if(gB){const seen=new Set(S.proofs.map(p=>p.src));sel.forEach(r=>{if(r.img&&!seen.has(r.img)){seen.add(r.img);const p={id:uid(),src:r.img,ar:r.imgAr||1.5};S.proofs.push(p);Object.assign(p,gridPos(S.proofs.length-1,p.ar));nB++}})}
- const tot=sel.reduce((a,r)=>a+(+r.amt||0),0);gDup();$('#gmodal').style.display='none';
+ const tot=sel.reduce((a,r)=>a+(+r.amt||0),0);gR={date:'',pid:''};gDup();$('#gmodal').style.display='none';
  if(nP&&!nR&&S.doc!=='report')A.doc({dataset:{v:'report'}});else if(nR&&!nP&&S.doc!=='reimb')A.doc({dataset:{v:'reimb'}});
  tab=S.doc==='report'?'rrow':S.doc==='reimb'?'hari':tab;renderPanel();draw();
  $('#info').textContent=`${sel.length} transaksi ditambahkan (Rp ${fmt(tot)})${nR&&nP?` · ${nR} ke Reimbursement, ${nP} ke Report Petty Cash`:''}${nB?` · ${nB} bukti dilampirkan`:''}`}
+$('#grep').addEventListener('change',e=>{const t=e.target;if(t.id==='gRdate')gR.date=t.value;if(t.id==='gRpid'){if(t.value==='__new'){t.value=gR.pid;openPicker(r=>{gR.pid=projFromMaster(r).id;gRender()});return}gR.pid=t.value}});
 $('#gsum').addEventListener('change',e=>{if(e.target.id==='gbukti')gB=e.target.checked});
 $('#gtab').addEventListener('input',e=>{const t=e.target,i=t.dataset.gi,k=t.dataset.gk;if(i==null||!k)return;
  if(k==='pid'&&t.value==='__new'){t.value=G[i].pid;openPicker(r=>{G[i].pid=projFromMaster(r).id;gRender()});return}
@@ -1108,7 +1142,7 @@ $('#gmodal').addEventListener('click',e=>{const k=e.target.dataset.g;
 async function gIngest(fs){const st=$('#gstat'),notes=[];
  for(const f of fs){try{st.textContent='Membaca '+f.name+'…';
    const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),rows=(emDropped=0,pdf?await gojekFromPdf(f):await gojekFromImg(f)),emN=emDropped,emTxt=emN?` · ${emN} transaksi e-money selain KRL/LRT/Tol dilewati`:'';
-   rows.forEach(r=>r.target=S.doc==='report'?'report':'reimb');
+   rows.forEach(r=>{r.target=S.doc==='report'?'report':'reimb';if(S.doc==='report')r.jr=guessJr(r)});
    if(!rows.length)notes.push(`${f.name}: tidak ada transaksi terbaca${emTxt}`);
    else notes.push(`${f.name}: ${rows.length} terbaca, ${gMerge(rows)} baru${emTxt}`)}
   catch(err){notes.push(`${f.name}: gagal (${err.message||err}) — OCR/PDF perlu internet saat pertama dipakai`)}}
@@ -1296,7 +1330,7 @@ const A={
  delProj:b=>{const p=S.projects[b.dataset.i];if([...S.entries,...S.petty.rows,...S.report.rows].some(e=>e.pid===p.id))return alert('Proyek ini masih dipakai di transaksi. Ubah atau hapus transaksinya dulu.');S.projects.splice(b.dataset.i,1)},
  addDay:b=>{const last=S.entries[S.entries.length-1];S.entries.push({id:uid(),date:nextDate(),pid:last?last.pid:S.projects[0]?.id,pem:last?last.pem:'Monitoring - Development',hasil:'Done',items:b.dataset.v==='tpl'?S.tpl.map(x=>({...x})):[]})},
  addSame:b=>{const i=+b.dataset.i,e=S.entries[i],o=S.projects.find(x=>x.id!==e.pid)||S.projects[0];S.entries.splice(i+1,0,{id:uid(),date:e.date,pid:o?o.id:e.pid,pem:e.pem,hasil:e.hasil,items:[]})},
- gojek:()=>{gDup();gRender();$('#gmodal').style.display='flex'},
+ gojek:()=>{if(S.doc==='report'&&!G.some(r=>r.on&&!r.dup))gR={date:'',pid:''};gDup();gRender();$('#gmodal').style.display='flex'},
  dupDay:b=>{const e=JSON.parse(JSON.stringify(S.entries[b.dataset.i]));e.id=uid();e.date=nextDate();S.entries.push(e)},
  delDay:b=>{S.entries.splice(b.dataset.i,1)},
  mkTpl:b=>{S.tpl=S.entries[b.dataset.i].items.map(x=>({...x}));alert('Template diperbarui. Tombol “+ Hari (pakai template)” kini memakai item hari ini.')},
