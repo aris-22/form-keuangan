@@ -1,0 +1,65 @@
+/* Huruf kertas: memakai huruf asli bila ada di perangkat, bila tidak memakai padanan dengan lebar huruf yang sama */
+@font-face{font-family:"FK Calibri";src:local("Calibri"),url(../fonts/Carlito-Regular.ttf)}
+@font-face{font-family:"FK Calibri";font-weight:700;src:local("Calibri Bold"),local("Calibri-Bold"),url(../fonts/Carlito-Bold.ttf)}
+@font-face{font-family:"FK Calibri";font-style:italic;src:local("Calibri Italic"),local("Calibri-Italic"),url(../fonts/Carlito-Italic.ttf)}
+@font-face{font-family:"FK Calibri";font-weight:700;font-style:italic;src:local("Calibri Bold Italic"),local("Calibri-BoldItalic"),url(../fonts/Carlito-BoldItalic.ttf)}
+@font-face{font-family:"FK Times";src:local("Times New Roman"),local("TimesNewRomanPSMT"),url(../fonts/LiberationSerif-Regular.ttf)}
+@font-face{font-family:"FK Times";font-weight:700;src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),url(../fonts/LiberationSerif-Bold.ttf)}
+@font-face{font-family:"FK Times";font-style:italic;src:local("Times New Roman Italic"),local("TimesNewRomanPS-ItalicMT"),url(../fonts/LiberationSerif-Italic.ttf)}
+@font-face{font-family:"FK Times";font-weight:700;font-style:italic;src:local("Times New Roman Bold Italic"),local("TimesNewRomanPS-BoldItalicMT"),url(../fonts/LiberationSerif-BoldItalic.ttf)}
+@font-face{font-family:"FK Arial";src:local("Arial"),local("ArialMT"),url(../fonts/LiberationSans-Regular.ttf)}
+@font-face{font-family:"FK Arial";font-weight:700;src:local("Arial Bold"),local("Arial-BoldMT"),url(../fonts/LiberationSans-Bold.ttf)}
+
+.fd,.fd *{box-sizing:border-box}
+.fd.paper{width:277mm}
+.fd{color:#000;text-align:start;letter-spacing:normal;-webkit-text-size-adjust:none;text-size-adjust:none}
+.fd table{border-spacing:0}
+/* satu halaman kertas */
+.hal{box-sizing:border-box;background:#fff;position:relative;overflow:hidden}
+.hal>.fd{min-height:0}
+.hal>.bukti{position:relative;width:277mm;height:189mm}
+.bukti .mv{position:absolute}.bukti .mv img{width:100%;display:block}
+
+/* Pengajuan Pembayaran: Letter portrait, ukuran dari sampel 24 November 2026 */
+.fd.form.bayar{position:relative;width:215.9mm;min-height:0;font:11pt/4.77mm "FK Calibri",Calibri,Carlito,Arial,sans-serif;color:#000}
+.fd .yk{position:relative;height:33.2mm;width:209.3mm;border-bottom:1px solid #000}
+.fd .yk img{position:absolute;left:28.5mm;top:7mm;width:15.2mm;height:23.4mm}
+.fd .yk svg{position:absolute;left:0;top:0;width:215.9mm;height:33mm;display:block}
+.fd .yt{margin:8.4mm 0 0 34.2mm;width:170mm;text-align:center;font-weight:700;font-size:13pt;line-height:5.4mm}
+.fd .ym{margin:6.6mm 0 0 22.7mm;display:grid;grid-template-columns:38.1mm 3.7mm 120mm}
+.fd .yl{margin:4.7mm 0 0 22.7mm}
+.fd table.yb,.fd table.ys{margin-left:22.7mm;width:170mm;border-collapse:collapse;table-layout:fixed}
+.fd .yb th,.fd .yb td,.fd .ys th,.fd .ys td{border:1px solid #000;text-align:center;padding:0 1.7mm;vertical-align:top}
+.fd .yb th{background:#d9d9d9;height:10.4mm;vertical-align:middle;font-weight:700;padding:0 1mm}
+.fd .yb td.l{text-align:left;padding-right:.5mm;white-space:pre-line;overflow-wrap:anywhere}.fd .yb td.p{padding:0 .5mm}
+.fd .yb tfoot td{font-weight:700}
+.fd .yd{margin:9.4mm 0 4.4mm 22.7mm;width:170mm;text-align:right}
+.fd .ys th{vertical-align:middle;font-weight:700;height:4.9mm}.fd .ys td{height:28.7mm;vertical-align:bottom;position:relative}
+
+/* Pengajuan Tunjangan: dua bentuk, ukuran dari sampel 11 Desember 2026 */
+.fd.form.tunjx{width:254.8mm;min-height:0;font:7pt/2.72mm "FK Times","Times New Roman",Times,serif;color:#000}
+.fd .xk{position:relative;height:6.7mm;border:1px solid #000;background:#fce4d6;text-align:center;font-weight:700;font-size:11.4pt;line-height:6.5mm}
+.fd .xk img{position:absolute;top:.35mm;height:5.6mm;width:3.64mm}
+.fd .xm{border:1px solid #000;border-top:0;font-weight:700;display:grid;grid-template-columns:25.9mm 1fr;line-height:3.32mm;padding-left:.2mm}
+.fd .xp{border:1px solid #000;border-top:0;border-bottom:0;font-weight:700;line-height:3.32mm;padding-left:.2mm}
+.fd table.x2{width:100%;border-collapse:collapse;table-layout:fixed}
+.fd .x2 th,.fd .x2 td{border:1px solid #000;text-align:center;vertical-align:middle;padding:.2mm .3mm;overflow-wrap:anywhere}
+.fd .x2 th{font-weight:700;height:3.35mm;padding:0}
+.fd .x2 tr.r{height:13.4mm}.fd .x2 tr.m{height:8.6mm}.fd .x2 tr.b1{height:16mm}.fd .x2 tr.a1{height:12.4mm}
+.fd .x2 td.we{color:#f00}.fd .x2 td.w{white-space:pre-line}
+.fd .x2 tr.h th{height:5.9mm}.fd.xad .x2 tr.h th{height:3.4mm}
+.fd .x2 tr.n{height:3.95mm}.fd .x2 tr.n td{padding:0;font-weight:700}
+.fd .x2 tr.n td.sa{vertical-align:bottom;position:relative;padding-bottom:.5mm;line-height:3mm}
+.fd .x2 td.lg img{height:12.9mm;width:8.4mm;display:block;margin:auto}
+.fd .sgc,.fd .pfl{position:absolute;left:0;right:0;top:0;bottom:1.6mm;display:flex;align-items:center;justify-content:center}
+.fd .pfl{justify-content:flex-start;gap:2.4mm;padding:0 3mm}.fd .pfl.one{justify-content:center}
+.fd .mvb{position:relative;z-index:2;max-width:none;flex:none}
+.fd .xn{margin-top:4mm;font:7.4pt/3.4mm "FK Calibri",Calibri,Carlito,sans-serif}.fd .xn b.t{font-family:"FK Times","Times New Roman",Times,serif}
+.fd .xn div{display:grid;grid-template-columns:6mm 1fr}.fd .xn div>span:nth-child(odd){text-align:center}
+.fd .xn .tt{color:#00c;text-decoration:underline}
+.fd .xb{margin-top:4.6mm;border:1px solid #000;text-align:center;font:9.5pt/6.4mm "FK Calibri",Calibri,Carlito,sans-serif}
+.fd .xd{margin-top:3mm;border:1px solid #000;background:#ff0;text-align:center;font:8pt/3.6mm "FK Times","Times New Roman",Times,serif}
+.fd .xd.ad{border:0;background:none;text-align:left;font-weight:700;font-size:9pt;line-height:4mm}
+.fd .xg{display:flex;justify-content:center;gap:4mm;margin-top:2mm}.fd .xg img{display:block}
+.sunting [data-e]{cursor:text}.sunting .mvb{cursor:move;touch-action:none;-webkit-user-drag:none;user-select:none}
+.fd .hnd{display:none}
