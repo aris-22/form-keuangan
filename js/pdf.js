@@ -20,7 +20,7 @@ async function buat(hal,opt={}){await skrip('vendor/pdf-lib.min.js');await skrip
  const gambar=async(el,r)=>{let s=el.src;const besar=s.length>60000&&s.startsWith('data:image/jp');const kunci=s.length+s.slice(-60)+(besar?Math.round(r.width):'');if(cache.has(kunci))return cache.get(kunci);
   if(besar)s=await MesinLama.shrink(s,Math.ceil(Math.max(r.width,r.height)/96*dpi[0]),dpi[1]);if(!/^data:image\/(png|jpe?g)/.test(s))s=await lukis(s);const im=s.startsWith('data:image/png')?await doc.embedPng(keBita(s)):await doc.embedJpg(keBita(s));cache.set(kunci,im);return im};
  const huruf=async cs=>{const fam=cs.fontFamily.split(',')[0].replace(/["']/g,'').trim(),F=BERKAS[fam]?fam:'FK Calibri',i=(+cs.fontWeight>=600?1:0)+(cs.fontStyle==='italic'?2:0),k=F+i;
-  if(!fc[k]){const b=await ambilHuruf(F,i,opt.asli),f=await doc.embedFont(b,{subset:true}),fk=f.embedder.font;fc[k]={f,naik:fk.hhea.ascent/(fk.hhea.ascent-fk.hhea.descent),ada:c=>fk.hasGlyphForCodePoint(c)}}return fc[k]};
+  if(!fc[k]){const b=await ambilHuruf(F,i,opt.asli),f=await doc.embedFont(b,{subset:true}),fk=f.embedder.font;fc[k]={f,naik:fk.hhea.ascent/(fk.hhea.ascent-fk.hhea.descent),ada:c=>fk.hasGlyphForCodePoint(c),rapat:s=>fk.layout(s).positions.reduce((a,p)=>a+p.xAdvance,0)/fk.unitsPerEm}}return fc[k]};
  for(const h of hal){const R=h.getBoundingClientRect(),W=R.width*KE,H=R.height*KE,pg=doc.addPage([W,H]),X=x=>(x-R.left)*KE,Y=y=>H-(y-R.top)*KE,akhir=[],garis=[],teks=[];
   const semua=[h,...h.querySelectorAll('*')];
   for(const el of semua){const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='collapse')continue;const r=el.getBoundingClientRect();if(!r.width&&!r.height)continue;
@@ -38,8 +38,9 @@ async function buat(hal,opt={}){await skrip('vendor/pdf-lib.min.js');await skrip
      if(!z||(!z.width&&/\s/.test(ch))){k=null;continue}if(/\s/.test(ch)&&ch!=='\u00a0'){if(k){k.s+=' ';k=null}continue}
      if(k&&Math.abs(k.top-z.top)<1){k.s+=ch;k.r=z.right}else kata.push(k={s:ch,l:z.left,r:z.right,top:z.top,h:z.height})}
     const garisB=cs.textDecorationLine.includes('underline')||(el.closest('u')&&true);
-    for(const t of kata){let s=[...t.s].map(c=>F.ada(c.codePointAt(0))?c:'?').join('');const inti=s.trimEnd(),lebar=F.f.widthOfTextAtSize(inti,sz*KE),mau=(t.r-t.l)*KE-(ls?ls*KE:0),nn=[...inti].length,tc=nn>1?(mau-lebar)/(nn-1):0,dasar=t.top+t.h*F.naik;
-     teks.push(()=>{pg.pushOperators(setCharacterSpacing(Math.abs(tc)<sz*.2?tc:0));pg.drawText(s,{x:X(t.l),y:Y(dasar),size:sz*KE,font:F.f,color:col});pg.pushOperators(setCharacterSpacing(0))})}
+    /* Safari membulatkan letak huruf ke piksel utuh, jadi lebar kata diambil dari hurufnya sendiri bila selisihnya kecil */
+    for(const t of kata){let s=[...t.s].map(c=>F.ada(c.codePointAt(0))?c:'?').join('');const inti=s.trimEnd(),lebar=F.f.widthOfTextAtSize(inti,sz*KE),mau0=(t.r-t.l)*KE-(ls?ls*KE:0),pas=ls?mau0:F.rapat(inti)*sz*KE,beda=mau0-pas,dekat=Math.abs(beda)<1.6*KE,mau=dekat?pas:mau0,nn=[...inti].length,tc=nn>1?(mau-lebar)/(nn-1):0,dasar=t.top+t.h*F.naik;
+     teks.push(()=>{pg.pushOperators(setCharacterSpacing(Math.abs(tc)<sz*.2?tc:0));pg.drawText(s,{x:X(t.l)+(dekat?beda/2:0),y:Y(dasar),size:sz*KE,font:F.f,color:col});pg.pushOperators(setCharacterSpacing(0))})}
     if(garisB){const L=[];kata.forEach(t=>{const g=L[L.length-1];if(g&&Math.abs(g.top-t.top)<1)g.r=t.r;else L.push({...t})});L.forEach(g=>{const y=Y(g.top+g.h*F.naik+sz*.11);teks.push(()=>pg.drawLine({start:{x:X(g.l),y},end:{x:X(g.r),y},thickness:Math.max(.5,sz*.06*KE),color:col}))})}}}
   garis.forEach(f=>f());teks.forEach(f=>f());akhir.forEach(f=>f())}
  w.replaceChildren();return new Blob([await doc.save()],{type:'application/pdf'})}
