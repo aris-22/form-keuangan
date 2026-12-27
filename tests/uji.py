@@ -40,7 +40,7 @@ def tunggu(g,syarat,detik=20):
         except Exception as e:
             if 'closed' in str(e):raise
         time.sleep(.06)
-    raise TimeoutError('Tidak terjadi: '+syarat)
+    raise TimeoutError('Tidak terjadi: '+syarat+' | '+g.inner_text('#toast'))
 def pakai(ctx,data=True):
     g=ctx.new_page();g.set_default_timeout(20000);g.err=[];g.on('pageerror',lambda e:g.err.append(str(e)));g.on('console',lambda m:g.err.append(m.text) if m.type=='error' and 'ERR_' not in m.text and 'Failed to load' not in m.text else None);g.goto(URL);tunggu(g,"typeof db!=='undefined'&&db&&document.querySelector('#main').innerHTML")
     if data:g.set_input_files('#bukadata',DATA);tunggu(g,'db.staff.length===4')
@@ -158,12 +158,12 @@ with sync_playwright() as p:
     ok('Impor','Hasil impor struk masuk ke reimbursement beserta fotonya',g.evaluate("cur.data.entries.some(e=>e.date==='2026-12-14'&&e.items.some(i=>+i.a===17500))") and g.evaluate("sum(cur.data.entries,e=>e.items.length)")==n0+1 and g.evaluate('cur.data.proofs.length')>=1)
     ok('Data','Tidak ada error',not g.err,g.err[:2]);c.close()
     # ---------- 6. Google (skrip asli di atas layanan tiruan)
-    c=br.new_context(viewport={'width':1360,'height':820});K=gkirim('/keadaan')['kunci']
+    c=br.new_context(viewport={'width':1360,'height':820},service_workers='block');K=gkirim('/keadaan')['kunci']
     putus=[False]
     def tuju(r):
         if putus[0]:return r.abort()
         b=OP.open(urllib.request.Request(f'http://127.0.0.1:{GP}/',data=r.request.post_data_buffer)).read();r.fulfill(status=200,body=b,headers={'Access-Control-Allow-Origin':'*','Content-Type':'application/json'})
-    c.route('https://script.google.com/**',tuju);g=pakai(c);g.evaluate(ISI);g.evaluate("go('set')");g.click('[data-a=connect]');g.fill('#gu','https://script.google.com/macros/s/AKfyUji_123/exec');g.fill('#gk','salah');g.click('[data-a=doconnect]');g.wait_for_selector('#toast.on');ok('Google','Kunci yang salah ditolak','Kunci tidak cocok' in g.inner_text('#toast') and not g.evaluate('db.g.on'),g.inner_text('#toast'))
+    c.route('https://script.google.com/**',tuju);g=pakai(c);g.evaluate(ISI);g.evaluate("go('set')");g.click('[data-a=connect]');g.fill('#gu','https://script.google.com/macros/s/AKfyUji_123/exec');g.fill('#gk','salah');g.click('[data-a=doconnect]');tunggu(g,"document.querySelector('#toast').innerText.startsWith('Gagal')");ok('Google','Kunci yang salah ditolak','Kunci tidak cocok' in g.inner_text('#toast') and not g.evaluate('db.g.on'),g.inner_text('#toast'))
     g.fill('#gk',K);g.click('[data-a=doconnect]');tunggu(g,'db.g.on&&db.g.last');s=gkirim('/keadaan');ok('Google','Tersambung; proyek dan tim masuk ke Sheets',len(s['sheet']['Proyek'])==6 and len(s['sheet']['Tim'])==5);ok('Google','Pilihan Google Form mengikuti tim dan proyek aktif',s['form'][0][1]==['Budi Santoso','Rina Lestari','Dimas Pratama','Sari Wulandari'] and len(s['form'][1][1])==3)
     ac=s['acara'];ok('Google','Pengingat Calendar 2 hari sebelum batas',sorted(x['tanggal'] for x in ac)==['2026-12-10','2026-12-12'],[x['judul'] for x in ac])
     g.evaluate("openDoc('uji-tunj')");tunggu(g,"cur&&cur.id==='uji-tunj'");g.click('[data-a=finish]');g.click('[data-a=drive]');tunggu(g,"cur.drive&&cur.status==='ttd'");s=gkirim('/keadaan');n='261211 - Pengajuan Tunjangan - Solusi Log Terpusat - MJU.pdf';ok('Google','PDF tersimpan di folder yang benar',n in s['drive']['Pengajuan/'].get('Tunjangan/',{}).get('MJU/',{}).get('2612/',{}),n);ok('Google','Tercatat di Register',s['sheet']['Register'][1][0]=='uji-tunj' and s['sheet']['Register'][1][7]==4)
@@ -176,7 +176,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(500);g.evaluate("(async()=>{await Google_.sinkron()})()");g.wait_for_timeout(600);ok('Google','Kiriman yang sudah diproses tidak muncul lagi',g.evaluate('db.inbox.length')==0)
     g.evaluate("(async()=>{db.projects=db.projects.filter(p=>p.code!=='095.NSA/2025');db.hapus.proyek.push('095.NSA/2025');await Google_.sinkron()})()");g.wait_for_timeout(600);ok('Google','Proyek yang dihapus di aplikasi ikut hilang di Sheets','095.NSA/2025' not in json.dumps(gkirim('/keadaan')['sheet']['Proyek']) and not g.evaluate("db.projects.some(p=>p.code==='095.NSA/2025')"))
     g.evaluate("go('master')");g.evaluate("formProyek(db.projects.find(p=>p.code==='103.SJT/2026').id)");g.fill('#np','Lukman');g.click('[data-a=savep]');g.evaluate('(async()=>{await Google_.sinkron()})()');g.wait_for_timeout(500);ok('Google','Perubahan proyek di aplikasi ikut ke Sheets','Lukman' in json.dumps(gkirim('/keadaan')['sheet']['Proyek']) and g.evaluate("db.projects.find(p=>p.code==='103.SJT/2026').pic")=='Lukman')
-    c4=br.new_context(viewport={'width':1360,'height':820});c4.route('https://script.google.com/**',tuju);h=pakai(c4,False);h.evaluate("go('set')");h.click('[data-a=connect]');h.fill('#gu','https://script.google.com/macros/s/AKfyUji_123/exec');h.fill('#gk',K);h.click('[data-a=doconnect]');tunggu(h,'db.g.on&&db.g.last&&db.projects.length>0');h.evaluate("go('set')");h.click('[data-a=pulih]');tunggu(h,'db.docs.length>=7');ok('Google','Perangkat kedua memulihkan dokumen dari Drive',h.evaluate("db.docs.some(d=>d.id==='uji-reimb')"));n4=len(gkirim('/keadaan')['acara']);ok('Google','Perangkat baru tidak menimpa cadangan dan pengingat yang ada',n4>=1 and h.evaluate("db.alat.length>3"));c4.close()
+    c4=br.new_context(viewport={'width':1360,'height':820},service_workers='block');c4.route('https://script.google.com/**',tuju);h=pakai(c4,False);h.evaluate("go('set')");h.click('[data-a=connect]');h.fill('#gu','https://script.google.com/macros/s/AKfyUji_123/exec');h.fill('#gk',K);h.click('[data-a=doconnect]');tunggu(h,'db.g.on&&db.g.last&&db.projects.length>0');h.evaluate("go('set')");h.click('[data-a=pulih]');tunggu(h,'db.docs.length>=7');ok('Google','Perangkat kedua memulihkan dokumen dari Drive',h.evaluate("db.docs.some(d=>d.id==='uji-reimb')"));n4=len(gkirim('/keadaan')['acara']);ok('Google','Perangkat baru tidak menimpa cadangan dan pengingat yang ada',n4>=1 and h.evaluate("db.alat.length>3"));c4.close()
     ok('Google','Tidak ada error',not g.err,g.err[:2]);c.close()
     # ---------- 7. offline dan pembaruan
     if PER!='webkit':
