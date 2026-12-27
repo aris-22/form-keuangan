@@ -1,0 +1,7 @@
+# data pribadi tidak boleh masuk repo
+data-privat*.json
+*Cadangan*.json
+alat/
+node_modules/
+__pycache__/
+.DS_Store

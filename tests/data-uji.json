@@ -1,0 +1,7 @@
+{"jenis":"data-privat","versi":1,
+"staff":["Budi Santoso;System Administrator","Rina Lestari;System Administrator","Dimas Pratama;IT Application","Sari Wulandari;Quality Assurance"],
+"projects":[{"code":"101.MJU/2026","company":"PT Bank Maju Bersama","pic":"Hendra","name":"Pengadaan Solusi Log Terpusat"},{"code":"102.PCT/2026","company":"PT Pembiayaan Contoh, Tbk","pic":"Wati","name":"Pemantauan Aplikasi","client":"Andi Wijaya"},{"code":"103.SJT/2026","company":"PDAM Sejahtera","pic":"Yusuf","name":"Pengadaan Data Warehouse"}],
+"master":{"url":"","suffix":"/2025, /2026","rows":[{"code":"101.MJU/2026","company":"PT Bank Maju Bersama","name":"Pengadaan Solusi Log Terpusat"},{"code":"090.KRJ/2025","company":"PT Karya Jaya","name":"Pemeliharaan Server"},{"code":"095.NSA/2025","company":"PT Nusa Abadi","name":"Migrasi Jaringan"}]},
+"tpl":[{"t":"KRL","d":"St. Bekasi - St. Sudirman","a":3000},{"t":"Go Ride","d":"St. Sudirman - Kantor klien","a":15500},{"t":"Go Ride","d":"Kantor klien - St. Tanah Abang","a":9000},{"t":"KRL","d":"St. Tanah Abang - St. Bekasi","a":3000}],
+"alias":{"MJU":"maju bersama"},
+"isi":{"nama":"Raka Mahendra","jabatan":"Project Manager","petty.posisi":"Project Manager","petty.dir":"Surya Halim","barang.gm":"Maya Kartika","tunj.lead":"Galih Prakoso","tunj.mgr":"Maya Kartika","sign.fin":"Nadia"}}
