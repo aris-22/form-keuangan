@@ -76,6 +76,11 @@ with sync_playwright() as p:
             ok('Format',f'{t}: teks dan letaknya sama dengan generator lama',sm and gs<1.5,f'{len(a)} halaman, geser terbesar {gs:.2f} pt')
     for t,h,uk in[('bayar',1,'612 x 792'),('tunj',1,'841'),('tunj2',1,'841')]:
         f=pdf(g,'uji-'+t,t);i=info(f);ok('Format',f'{t}: jumlah halaman dan ukuran kertas',f'Pages:           {h}' in i and uk in i,re.sub(r'\s+',' ',re.search('Page size:(.*)',i)[1]).strip())
+    # letak setiap kata dibandingkan dengan acuan dari Chrome, supaya Safari dan perubahan berikutnya ikut terjaga
+    AC=os.path.join(AKAR,'tests','acuan.json');W={t:kata(pdf(g,'uji-'+t,t)) for t in['reimb','petty','report','barang','bayar','tunj','tunj2']}
+    if os.environ.get('BUAT_ACUAN'):json.dump({t:[[[w[0],round(w[1],1),round(w[2],1)] for w in h] for h in H] for t,H in W.items()},open(AC,'w'),ensure_ascii=False,separators=(',',':'))
+    for t,H in json.load(open(AC)).items():
+        sm=[sorted(w[0] for w in h) for h in H]==[sorted(w[0] for w in h) for h in W[t]];gs=geser(H,W[t]) if sm else 999;ok('Format',f'{t}: letak setiap kata sama dengan acuan',gs<2,f'geser terbesar {gs:.2f} pt')
     tx=lambda f:subprocess.run(['pdftotext','-layout',f,'-'],capture_output=True).stdout.decode()
     a,b=tx(TMP+'/tunj.pdf'),tx(TMP+'/tunj2.pdf')
     ok('Format','Tunjangan Project Manager: Project Manager, jam WIB, tanpa Notes','Project Manager' in a and '17.23 WIB' in a and 'Notes' not in a and 'User Client' not in a)
