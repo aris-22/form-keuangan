@@ -80,7 +80,7 @@ with sync_playwright() as p:
     AC=os.path.join(AKAR,'tests','acuan.json');W={t:kata(pdf(g,'uji-'+t,t)) for t in['reimb','petty','report','barang','bayar','tunj','tunj2']}
     if os.environ.get('BUAT_ACUAN'):json.dump({t:[[[w[0],round(w[1],1),round(w[2],1)] for w in h] for h in H] for t,H in W.items()},open(AC,'w'),ensure_ascii=False,separators=(',',':'))
     for t,H in json.load(open(AC)).items():
-        sm=[sorted(w[0] for w in h) for h in H]==[sorted(w[0] for w in h) for h in W[t]];gs=geser(H,W[t]) if sm else 999;ok('Format',f'{t}: letak setiap kata sama dengan acuan',gs<2,f'geser terbesar {gs:.2f} pt')
+        sm=[sorted(w[0] for w in h) for h in H]==[sorted(w[0] for w in h) for h in W[t]];gs=geser(H,W[t]) if sm else 999;ok('Format',f'{t}: letak setiap kata sama dengan acuan',gs<2,f'geser terbesar {gs:.2f} pt' if sm else [(i+1,sorted(set(w[0] for w in h)^set(w[0] for w in k))[:8],len(h),len(k)) for i,(h,k) in enumerate(zip(H,W[t])) if sorted(w[0] for w in h)!=sorted(w[0] for w in k)])
     tx=lambda f:subprocess.run(['pdftotext','-layout',f,'-'],capture_output=True).stdout.decode()
     a,b=tx(TMP+'/tunj.pdf'),tx(TMP+'/tunj2.pdf')
     ok('Format','Tunjangan Project Manager: Project Manager, jam WIB, tanpa Notes','Project Manager' in a and '17.23 WIB' in a and 'Notes' not in a and 'User Client' not in a)
