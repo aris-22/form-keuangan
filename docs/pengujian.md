@@ -1,10 +1,10 @@
 # Hasil pengujian
 
-Versi 1.0.0, diuji 27 Desember 2026.
+Versi 1.1.0, diuji 30 Desember 2026.
 
 | Peramban | Lolos | Dijalankan di |
 | --- | --- | --- |
-| Chrome (Chromium) | 122 dari 122 | Komputer pengembang dan GitHub Actions |
+| Chrome (Chromium) | 136 dari 136 | Komputer pengembang dan GitHub Actions |
 | Mesin Safari (WebKit) | 112 dari 112 | GitHub Actions |
 
 Uji WebKit lebih sedikit karena perbandingan dengan cetakan generator lama dan uji offline hanya bisa dijalankan di Chrome. Semua nama dan proyek dalam pengujian adalah karangan.
@@ -34,7 +34,7 @@ Diuji di tiga ukuran layar: HP (390 px), tablet (820 px), dan komputer (1360 px)
 | --- | --- |
 | Dokumen | Membuat keenam jenis, mengisi, melihat kertas, mengunduh PDF |
 | Mengubah | Lewat isian, langsung di kertas, urungkan |
-| Foto | Unggah banyak, atur tanggal, tukar urutan, putar, potong |
+| Foto | Unggah banyak, atur tanggal, tukar urutan, putar, potong, ukuran semua dan per foto, tetap muat di halaman |
 | Paraf | Gambar, foto dengan latar dibuat transparan, simpan, geser di kertas |
 | Pengelolaan | Status, salin, hapus, urungkan hapus, cari, tambah proyek dan tim |
 | Data | Tetap ada setelah ditutup, cadangan dan pemulihan, pindahan dari generator lama, berkas salah ditolak |

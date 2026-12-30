@@ -1,5 +1,5 @@
 /* Data aplikasi: tersimpan di perangkat ini lewat IndexedDB. Foto disimpan terpisah dan dimuat saat dokumennya dibuka. */
-const VERSI='1.0.0';
+const VERSI='1.1.0';
 let db,cur=null,view='home',vw={type:'',st:'',q:'',pq:'',mon:'',tab:'isi',mt:'proyek',zoom:0,wz:null},undo=[],toastT;
 const FOTO=new Map(),kotor=new Set();
 const awal=()=>({v:1,me:{nama:'',jabatan:'',sign:null},isi:{posisiPetty:'',fin:'',dir:'',gm:'',lead:'',mgr:'',email:'finance.fanintek@gmail.com'},paraf:{},theme:'auto',projects:[],staff:[],tpl:[],alias:{},master:{url:'',suffix:'',synced:''},mutu:'sedang',asli:false,
@@ -25,6 +25,7 @@ async function rapikanFoto(){const pakai=new Set(db.docs.flatMap(d=>[...d.data.p
 
 /* dokumen baru */
 /* bentuk tunjangan mengikuti pengajuan terakhir untuk klien yang sama */
+const namaTtd=k=>db.isi[k]||(db.docs.filter(d=>d.type==='tunj'&&d.data.tunj[k]).sort((a,b)=>b.up-a.up)[0]||{data:{tunj:{}}}).data.tunj[k]||'';
 const bentukTunj=p=>{const k=kl(p.code),d=db.docs.filter(d=>d.type==='tunj'&&kl((d.data.tunj.rows[0]||{}).kode)===k).sort((a,b)=>b.up-a.up)[0];return d?d.data.tunj.signer:p.client?'client':'pm'};
 const P0=()=>db.projects.find(p=>p.aktif)||db.projects[0]||{id:'',code:'',company:'',name:'',pic:'',client:''};
 function blank(type,o={}){const p=o.proj||P0(),d=o.date||TODAY,b={nama:db.me.nama,jabatan:db.me.jabatan,title:['FORM REIMBURSEMENT','OPERASIONAL PROJEK','PT FAN Integrasi Teknologi'],entries:[],sign:{img:null,size:34,dx:0,dy:-3,w:80,h:26,fin:db.isi.fin},petty:{co:CO},proofs:[]};
@@ -33,7 +34,7 @@ function blank(type,o={}){const p=o.proj||P0(),d=o.date||TODAY,b={nama:db.me.nam
  if(type==='report')b.report={judul:'FORM REPORT PENGGUNAAN BIAYA ENTERTAIN ATAU PETTY CASH',posisi:db.isi.posisiPetty||db.me.jabatan,kegiatan:'',masuk:0,note:['Wajib Melampirkan Bukti Struk & Foto Kegiatan Meeting','untuk melihat Kode & Nama Projek silahkan klik link berikut','https://bit.ly/kodeprojectfan'],rows:[{id:uid(),date:d,pid:p.id,people:'- FAN : ',pem:'',hasil:'Done',groups:[{name:'Kopi',lines:[{t:'',a:0}]}]}]};
  if(type==='barang')b.barang={judul:'FORM PENGAJUAN BARANG',posisi:db.me.jabatan,kota:'Bekasi',tgl:d,detail:[''],pm:db.me.nama,gm:db.isi.gm,fin:'',minrows:1,note:['1. Form Pengajuan Barang diperuntukan untuk Kebutuhan yang berkaitan dengan projek dan keperluan kantor seperti peralatan, perlengkapan dan lainnya.','2. Kode projek pekerjaan diisi sesuai dengan pekerjaan yang sedang dikerjakan oleh karyawan.','3. Kode projek dapat diakses melalui https://bit.ly/kodeprojectfan','4. Dokumen yang sudah full tandatangan dikirim dengan format pdf ke email finance.fanintek@gmail.com'],sg:{a:{...sg(),size:22},b:sg(),c:sg(),d:sg()},rows:[{id:uid(),nama:'',kode:p.code,desc:'',qty:1,harga:0,link:''}]};
  if(type==='bayar')b.bayar={co:CO2,kode:p.code,project:p.name+(p.code?' - '+kl(p.code):''),detail:'',tgl:d,gm:db.isi.gm,fin:'',sg:sg(),rows:[{id:uid(),material:'',ket:'',qty:1,satuan:'Pcs',harga:0}]};
- if(type==='tunj')b.tunj={judul:'Pengajuan Tunjangan',signer:bentukTunj(p),client:p.client||'',tgl:TODAY,lokasi:p.company,dept:'System Administrator',alasan:'',pm:db.me.nama,lead:db.isi.lead,mgr:db.isi.mgr,hrd:'',fin:'',paraf:{},sg:{pm:sg(),lead:sg()},rows:[{id:uid(),date:d,kode:p.code,uraian:'',hasil:'Done',mulai:'19.00',selesai:'21.00',people:[]}]};
+ if(type==='tunj')b.tunj={judul:'Pengajuan Tunjangan',signer:bentukTunj(p),client:p.client||'',tgl:TODAY,lokasi:p.company,dept:'System Administrator',alasan:'',pm:db.me.nama,lead:namaTtd('lead'),mgr:namaTtd('mgr'),hrd:'',fin:'',paraf:{},sg:{pm:sg(),lead:sg()},rows:[{id:uid(),date:d,kode:p.code,uraian:'',hasil:'Done',mulai:'19.00',selesai:'21.00',people:[]}]};
  return{id:uid(),type,status:'draf',date:TODAY,up:Date.now(),data:b}}
 const kl=c=>(String(c).match(/\.\d*([A-Z]+)\//)||[,'-'])[1];
 
@@ -59,7 +60,7 @@ function checks(d){const s=d.data,o=[];
  if(d.type==='barang')s.barang.rows.forEach((r,i)=>{if(!r.nama||!+r.harga)o.push(`Baris ${i+1} belum lengkap`)});
  if((d.type==='petty'||d.type==='report')&&!total(d))o.push('Total masih nol');
  if((d.type==='report'||d.type==='tunj')&&!s.proofs.length)o.push(d.type==='report'?'Struk dan foto kegiatan wajib dilampirkan':'Bukti aktivitas belum dilampirkan');
- if(d.type==='tunj'){const t=s.tunj,k=orangNama(d).filter(n=>!t.paraf[n]?.img);if(k.length)o.push('Belum paraf: '+k.join(', '));if(t.signer==='client'&&!t.client)o.push('Nama User Client masih kosong');if(!t.sg.pm.img)o.push(t.signer==='client'?'User Client belum tanda tangan':'Belum ada tanda tangan Anda');if(!t.sg.lead.img)o.push('Lead Teknikal belum tanda tangan')}
+ if(d.type==='tunj'){const t=s.tunj,k=orangNama(d).filter(n=>!t.paraf[n]?.img);if(k.length)o.push('Belum paraf: '+k.join(', '));if(t.signer==='client'&&!t.client)o.push('Nama User Client masih kosong');if(!t.lead)o.push('Nama Lead Teknikal masih kosong');if(!t.mgr)o.push('Nama Manager masih kosong');if(!t.sg.pm.img)o.push(t.signer==='client'?'User Client belum tanda tangan':'Belum ada tanda tangan Anda');if(!t.sg.lead.img)o.push('Lead Teknikal belum tanda tangan')}
  else if(!signOf(d).img)o.push('Belum ada tanda tangan Anda');return o}
 const orangNama=d=>[...new Set(d.data.tunj.rows.flatMap(r=>r.people.map(p=>p.nama)).filter(Boolean))];
 const signOf=d=>{const s=d.data;return d.type==='reimb'?s.sign:d.type==='petty'?s.petty.sg.a:d.type==='barang'?s.barang.sg.a:d.type==='bayar'?s.bayar.sg:d.type==='tunj'?s.tunj.sg.pm:(s.rsg=s.rsg||{img:1})};

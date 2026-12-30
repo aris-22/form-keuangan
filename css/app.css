@@ -111,3 +111,4 @@ a.b{text-decoration:none}label.b{cursor:pointer}label.b:focus-within{outline:2px
 #impor{position:absolute;inset:0;z-index:40;background:#fff;color:#111;display:grid;grid-template-rows:auto minmax(0,1fr)}#impor iframe{width:100%;height:100%;border:0;background:#fff}.impbar{display:flex;align-items:center;padding:8px 14px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
 #cetak{display:none}
 @media print{html,body{height:auto;overflow:visible;background:#fff}#stage{display:none!important}#cetak{display:block}#cetak .hal{break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#cetak .hal:last-child{break-after:auto}body>div[aria-hidden]{display:none}}
+.ukf{padding:8px 10px 10px;font-size:13px}.ukf input{width:100%;padding:0}

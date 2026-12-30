@@ -72,6 +72,8 @@ Tombol panah melengkung di kanan atas mengurungkan perubahan terakhir. Tidak ada
 - **Project Manager:** jam ditulis `17.23 WIB`, tanpa catatan di bawah tabel.
 - **User Client:** jam ditulis `17:23`, dengan catatan di bawah tabel.
 
+Nama Project Manager atau User Client, Lead Teknikal, dan Manager diisi di form yang sama. Nama di Pengaturan hanya menjadi isian awal dokumen baru. Mengganti nama melepas tanda tangan orang sebelumnya.
+
 Pilihan ini diingat per klien, jadi Tunjangan berikutnya untuk klien yang sama langsung memakai bentuk yang sama.
 
 ![Editor tunjangan](gambar/09-tunjangan.jpg)
@@ -83,6 +85,7 @@ Di tab **Bukti**, pilih foto, PDF, atau foto HEIC dari iPhone. Di komputer berka
 - Panah kiri dan kanan mengatur urutan.
 - Pensil membuka pemotong, pemutar, serta pengatur terang dan kontras.
 - Untuk Tunjangan, pilih tanggal kegiatan di bawah foto. Foto lalu dikelompokkan per tanggal di PDF.
+- **Ukuran semua foto di PDF** (Tunjangan) punya empat pilihan: Otomatis seperti sampel, Kecil, Sedang, dan Besar. Penggeser di bawah setiap foto mengatur lebar foto itu saja. Ukuran ini berlaku di PDF dan cetakan, tidak di Excel.
 - Untuk dokumen lain, susunan foto per halaman bisa dipilih atau dibiarkan otomatis.
 
 ![Bukti](gambar/10-bukti.jpg)
