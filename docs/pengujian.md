@@ -5,7 +5,7 @@ Versi 1.1.0, diuji 30 Desember 2026.
 | Peramban | Lolos | Dijalankan di |
 | --- | --- | --- |
 | Chrome (Chromium) | 136 dari 136 | Komputer pengembang dan GitHub Actions |
-| Mesin Safari (WebKit) | 112 dari 112 | GitHub Actions |
+| Mesin Safari (WebKit) | 126 dari 126 | GitHub Actions |
 
 Uji WebKit lebih sedikit karena perbandingan dengan cetakan generator lama dan uji offline hanya bisa dijalankan di Chrome. Semua nama dan proyek dalam pengujian adalah karangan.
 
