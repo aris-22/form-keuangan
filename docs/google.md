@@ -38,7 +38,7 @@ Sambungan memakai Google Apps Script yang berjalan di akun Google Anda sendiri. 
 Google tidak mengizinkan skrip membuat pertanyaan unggah file, jadi langkah ini manual dan cukup sekali.
 
 1. Buka tautan **Ubah Google Form** di lembar Mulai.
-2. Tambah pertanyaan jenis **Upload file** dengan judul persis `Foto bukti`. Izinkan beberapa file, jenis gambar.
+2. Tambah pertanyaan jenis **Upload file** dengan judul persis `Foto bukti`. Aktifkan **Hanya izinkan jenis file tertentu > Gambar**, lalu atur **Jumlah maksimum file** ke **5** atau **10**. Bawaannya hanya 1. Semua foto yang dikirim masuk ke draf dengan tanggal lembur yang diisi di formulir.
 3. Tambah satu lagi dengan judul persis `Foto paraf`. Maksimal satu file, jenis gambar.
 
 Anggota tim perlu masuk ke akun Google untuk mengunggah file. Bagikan formulirnya dari aplikasi: **Lembur masuk > Google Form untuk tim**.

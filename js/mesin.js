@@ -41,9 +41,14 @@ function tunj(tanpaBukti){const T=S.tunj,ad=T.signer==='client',jam=v=>ad?String
  <tr class="n"><td>1</td><td rowspan="4" colspan="3" class="sa"><div class="pfl${satu?' one':''}">${names.map(n=>cap(n,(T.paraf||{})[n])).join('')}</div>${satu?esc(names[0]):''}</td>${sa('pm',ad?T.client:T.pm)}${sa('lead',T.lead)}${sa('mgr',T.mgr)}<td rowspan="4"></td><td rowspan="4" colspan="2"></td></tr><tr class="n"><td>2</td></tr><tr class="n"><td>3</td></tr><tr class="n"><td>4</td></tr></tbody></table>
  ${ad?`<div class="xn"><b class="t">Notes</b><div><span>1</span><span>Tanggal Pengajuan diisi sesuai dengan tanggal PM (<i>Project Manager</i>) mengajukan lembur kepada <i>Lead</i></span><span>2</span><span>Tanggal kegiatan diisi sesuai dengan tanggal kegiatan dilakukan&nbsp; (hari, tanggal dan bulan)</span><span>3</span><span>Pengajuan tunjangan dapat <b>diajukan maksimal 1 minggu setelah kegiatan dilakukan</b></span><span>4</span><span>Disetujui Oleh Manager : ditanda-tangani oleh ${esc(T.mgr||'Manager')}</span><span>5</span><span>Untuk melihat Kode &amp; Nama Projek silahkan klik link berikut<br><a class="tt" href="https://bit.ly/kodeprojectfan">https://bit.ly/kodeprojectfan</a></span></div></div>`:''}
  ${tanpaBukti?'':buktiTunj(T,ad,urut,tgl)}`}
+/* batas: lebar tabel, dan tinggi yang masih muat satu halaman bersama judulnya */
+const lebarMaks=ar=>Math.min(254.8,155*ar);
 function buktiTunj(T,ad,urut,tgl){const P=S.proofs||[];if(!P.length)return ad?'<div class="xb">Lampirkan Bukti Aktivitas</div>':'';
  const hari=[...new Set(P.map(p=>p.date||''))].sort(),satu=ad&&hari.length===1&&urut.length<=1,W=254.8;
- const baris=L=>{const o=[];for(let i=0;i<L.length;i+=2){const g=L.slice(i,i+2),mw=g.length===1?152:125.4,mh=satu?66:g.length===1?72:84;o.push(`<div class="xg">${g.map(p=>{const w=Math.min(mw,mh*p.ar);return`<img src="${p.src}" style="width:${w.toFixed(1)}mm;height:${(w/p.ar).toFixed(1)}mm">`}).join('')}</div>`)}return o};
+ /* Foto tanpa ukuran sendiri: dua per baris seperti sampel. Yang lebarnya diatur mengisi baris selama muat. */
+ const dasar=p=>p.lebar?Math.min(p.lebar,lebarMaks(p.ar)):Math.min(125.4,(satu?66:84)*p.ar);
+ const baris=L=>{const R=[];L.forEach(p=>{const r=R.at(-1),muat=r&&sum(r,q=>dasar(q)+4)+dasar(p)<=W+.05,bebas=r&&p.lebar&&r.every(q=>q.lebar);if(muat&&(bebas||r.length<2))r.push(p);else R.push([p])});
+  return R.map(g=>`<div class="xg">${g.map(p=>{const w=p.lebar||g.length>1?dasar(p):Math.min(152,(satu?66:72)*p.ar);return`<img src="${p.src}" style="width:${w.toFixed(1)}mm;height:${(w/p.ar).toFixed(1)}mm">`}).join('')}</div>`)};
  const kotak='<div class="xb">Lampirkan Bukti Aktivitas</div>';
  return hari.map((d,i)=>{const r=urut.filter(e=>e.date===d),nm=[...new Set(r.flatMap(e=>e.people.map(p=>p.nama)))].join(', '),b=baris(P.filter(p=>(p.date||'')===d)),
   kepala=satu||!d?'':ad?`<div class="xd ad">${i+1}. ${esc(((r[0]||{}).uraian||'Aktivitas').split('\n')[0])} - ${esc(tgl(d))}${nm?` (${esc(nm)})`:''}</div>`:`<div class="xd">${esc(tgl(d))}</div>`;
@@ -70,4 +75,4 @@ function halaman(type,data,proyek){siapkan(type,data,proyek);const [pw,ph,pt,pl]
 /* kertas utuh tanpa dibagi, untuk Excel */
 function utuh(type,data,proyek){siapkan(type,data,proyek);const d=isi(type,S.proofs.length>0);MesinLama.pakai(S,d,LOGO_KOTAK);return d}
 const huruf=()=>Promise.all(['FK Calibri','FK Times','FK Arial'].flatMap(f=>['','bold ','italic ','italic bold '].map(s=>document.fonts.load(`${s}12px "${f}"`,'Aa').catch(()=>{}))));
-return{halaman,utuh,huruf,wadah,karyawan,UKURAN,MM,hariTgl,hariTgl2,BULAN,HARI,fmtDate}})();
+return{halaman,utuh,lebarMaks,huruf,wadah,karyawan,UKURAN,MM,hariTgl,hariTgl2,BULAN,HARI,fmtDate}})();

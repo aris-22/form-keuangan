@@ -80,7 +80,7 @@ app.addEventListener('click',e=>{if(e.target.id==='sheet')return closeS();const 
  if(D.who){snap();const P=cur.data.tunj.rows[D.who].people,x=daftarOrang(cur.data.tunj.rows[D.who]).find(q=>q.nama===D.nama),i=P.findIndex(q=>q.nama===x.nama);if(i<0)P.push(clone(x));else P.splice(i,1);return change(1)}});
 app.addEventListener('focusin',e=>{if(cur&&(e.target.dataset.p||e.target.dataset.e))vw.pre=JSON.stringify(cur.data)});
 app.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(t.id==='dq'){vw.q=t.value;return V.dl()}if(t.id==='pq'){vw.pq=t.value;return V.ml()}if(t.id==='wq'){vw.wz.q=t.value;return wl()}if(t.id==='wd'){vw.wz.date=t.value||TODAY;return}
- if(D.me){db.me[D.me]=t.value;return save()}if(D.inkh){slot(D.inkh)[cur.type==='tunj'?'h':'size']=+t.value;touch();return paper()}if(D.isi){db.isi[D.isi]=t.value;return save()}if(D.tp){const[i,k]=D.tp.split('.');db.tpl[i][k]=k==='a'?+t.value.replace(/\D/g,'')||0:t.value;return save()}if(D.ef){ef[D.ef]=+t.value;return efGambar()}
+ if(D.me){db.me[D.me]=t.value;return save()}if(D.inkh){slot(D.inkh)[cur.type==='tunj'?'h':'size']=+t.value;touch();return paper()}if(D.isi){db.isi[D.isi]=t.value;return save()}if(D.uk){const p=cur.data.proofs[D.uk];if(vw.uk!==D.uk){snap();vw.uk=D.uk}p.lebar=+t.value;t.previousElementSibling.textContent=labelLebar(p);touch();return paper()}if(D.tp){const[i,k]=D.tp.split('.');db.tpl[i][k]=k==='a'?+t.value.replace(/\D/g,'')||0:t.value;return save()}if(D.ef){ef[D.ef]=+t.value;return efGambar()}
  if(!cur)return;const mark=()=>{if(vw.pre){undo.push(vw.pre);vw.pre=null;const b=$('[data-a=undo]');if(b)b.disabled=false}};
  if(D.e){mark();vw.dirty=1;setP(cur.data,D.e,readEl(t));return touch()}
  if(D.p){mark();setP(cur.data,D.p,D.num?+t.value.replace(/\D/g,'')||0:D.ar?t.value.split('\n'):t.value);touch();clearTimeout(vw.pt);vw.pt=setTimeout(paper,120)}});
@@ -93,6 +93,9 @@ app.addEventListener('change',async e=>{const t=e.target,D=t.dataset,F=t.files&&
  if(t.id==='signed'){const f=F[0];if(!f)return;if(f.type!=='application/pdf')return toast('Pilih berkas PDF');if(f.size>25e6)return toast('PDF lebih dari 25 MB');const id=uid()+uid();await Simpan.foto.put(id,(await keTeks(f)).replace(/^data:[^;,]*/,'data:application/pdf'));cur.signed={id,nama:f.name};touch();finish();return toast('Salinan bertanda tangan disimpan')}
  if(t.id==='mutu'){db.mutu=t.value;return save()}if(t.id==='susun'){snap();cur.data.susun=t.value?t.value.split('x').map(Number):null;return change()}
  if(D.pd){snap();cur.data.proofs[D.pd].date=t.value;return change()}if(t.id==='mon'){vw.mon=t.value;return V.report()}
+ if(D.uk){vw.uk=null;return form()}if(t.id==='ukfoto'){if(t.value==='atur')return;snap();cur.data.proofs.forEach(p=>{const w=lebarPilihan(t.value,p.ar);if(w)p.lebar=w;else delete p.lebar});return change(1)}
+ /* nama penanda tangan diganti: tanda tangan orang sebelumnya dilepas */
+ const kol={'tunj.lead':'@lead','tunj.pm':'@pm','tunj.client':'@pm'}[D.p];if(kol){const s=slot(kol),g=s.img;if(g){s.img=null;touch();paper();toast('Tanda tangan nama sebelumnya dilepas','Pasang lagi',()=>{s.img=g;change(1)})}return}
  if(D.p==='bayar.kode'){const p=db.projects.find(p=>p.code===t.value);if(p){cur.data.bayar.project=p.name+' - '+kl(p.code);touch()}}
  if(D.p&&(t.tagName==='SELECT'||t.type==='date')){form();return paper()}
  if(t.id==='ph'){if(!F.length)return;const d=cur;toast('Membaca foto…');const r=await tambahFoto(F,d.type==='tunj'?[...d.data.tunj.rows].map(r=>r.date).sort()[0]:'');if(cur!==d)return;if(r.L.length){snap();d.data.proofs.push(...r.L);touch();V.edit()}return toast(r.L.length?`${r.L.length} foto ditambahkan${r.gagal?`, ${r.gagal} tidak terbaca`:''}`:'Foto tidak bisa dibaca')}
@@ -119,6 +122,8 @@ function layanan(){if(!('serviceWorker'in navigator)||!isSecureContext)return;le
  const ada=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',async()=>{if(!ada||muat)return;muat=true;if(Simpan.adaAntre())await Simpan.tulis();location.reload()})}
 (async()=>{try{db=await Simpan.muat()}catch(e){db={...awal(),docs:[]};document.body.classList.add('tanpa-simpan');setTimeout(()=>toast('Penyimpanan browser tidak tersedia. Perubahan hilang saat ditutup.'),500)}
  let pindah=0,lama=false;if(db.baru){delete db.baru;try{lama=!!localStorage.getItem('reimb_v1')&&!localStorage.getItem('fk_kosong');if(lama)pindah=pindahLama()}catch(e){}save()}
+ /* 1.1.0: draf lama yang dibuat sebelum nama penanda tangan diisi di Pengaturan ikut dilengkapi */
+ if(db.v<2){db.docs.forEach(d=>{if(d.type==='tunj'&&d.status==='draf')['lead','mgr'].forEach(k=>{if(!d.data.tunj[k]&&db.isi[k]){d.data.tunj[k]=db.isi[k];kotor.add(d.id)}})});db.v=2;save()}
  theme();size();go('home');if(lama&&(db.projects.length||db.staff.length))toast(pindah?`Data versi lama dipindahkan, termasuk ${pindah} dokumen`:'Data versi lama sudah dipindahkan');
  let lebar=app.clientWidth;new ResizeObserver(()=>{const w=app.clientWidth;if(Math.abs(w-lebar)<2)return;lebar=w;const f=document.activeElement;if(!size()&&f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)){if(view==='edit')paper();return}segar()}).observe(app);
  Mesin.huruf().then(()=>{if(view==='edit')paper()});layanan();rapikanFoto().catch(()=>{});navigator.storage?.persist?.().catch(()=>{});

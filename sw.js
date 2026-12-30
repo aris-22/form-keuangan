@@ -1,5 +1,5 @@
 /* Berkas aplikasi disimpan per versi. Naikkan VERSI di sini dan di js/data.js setiap kali ada perubahan. */
-const VERSI='1.0.0',CACHE='form-keuangan-'+VERSI,PUSTAKA='form-keuangan-pustaka';
+const VERSI='1.1.0',CACHE='form-keuangan-'+VERSI,PUSTAKA='form-keuangan-pustaka';
 const BERKAS=[
  "./",
  "index.html",
